@@ -23,6 +23,11 @@ import { apiRequest } from "@/lib/api";
 import { formatMoney } from "@/lib/format-price";
 import { isSafeCheckoutUrl } from "@/lib/safe-href";
 import CsrfField from "@/app/[locale]/components/ui/CsrfField";
+import {
+  type BillingCycle,
+  type CatalogPlan,
+  siblingPlanForCycle,
+} from "@/lib/subscription-plans";
 
 type PaymentMethodId = "mada" | "visa" | "mastercard" | "applepay" | "stcpay";
 
@@ -37,14 +42,6 @@ const paymentOptions: Array<{
   { id: "applepay", labelKey: "applePay", icon: Apple },
   { id: "stcpay", labelKey: "stcPay", icon: Wallet },
 ];
-
-type CatalogPlan = {
-  id: number;
-  name: string;
-  price: string;
-  currency: string;
-  durationDays: number;
-};
 
 type CheckoutResponse = {
   message: string;
@@ -74,13 +71,6 @@ type CheckoutResponse = {
   } | null;
 };
 
-const planForCycle = (plans: CatalogPlan[], cycle: "monthly" | "yearly") => {
-  const matched = plans.filter((plan) =>
-    cycle === "yearly" ? plan.durationDays >= 300 : plan.durationDays > 0 && plan.durationDays <= 40,
-  );
-  return (matched[0] ?? plans[0]) || null;
-};
-
 type UiState = "idle" | "redirecting" | "pending_config" | "error";
 
 const PaymentPageContent = ({ csrfToken }: { csrfToken: string }) => {
@@ -88,9 +78,10 @@ const PaymentPageContent = ({ csrfToken }: { csrfToken: string }) => {
   const locale = useLocale();
   const searchParams = useSearchParams();
   const requestedPlanId = Number(searchParams.get("planId"));
-  const requestedCycle = searchParams.get("cycle") === "yearly" ? "yearly" : "monthly";
+  const requestedCycle: BillingCycle =
+    searchParams.get("cycle") === "yearly" ? "yearly" : "monthly";
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodId>("mada");
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">(requestedCycle);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>(requestedCycle);
   const [plans, setPlans] = useState<CatalogPlan[]>([]);
   const [providerConfigured, setProviderConfigured] = useState(false);
   const [activeProvider, setActiveProvider] = useState("moyasar");
@@ -105,7 +96,7 @@ const PaymentPageContent = ({ csrfToken }: { csrfToken: string }) => {
       activeProvider?: string;
     }>("/api/plans")
       .then((result) => {
-        setPlans(result.plans);
+        setPlans(Array.isArray(result.plans) ? result.plans : []);
         setProviderConfigured(Boolean(result.providerConfigured));
         if (result.activeProvider) setActiveProvider(result.activeProvider);
       })
@@ -113,9 +104,11 @@ const PaymentPageContent = ({ csrfToken }: { csrfToken: string }) => {
   }, []);
 
   const selectedPlan = useMemo(() => {
-    const requested = plans.find((plan) => plan.id === requestedPlanId);
-    if (requested && requestedPlanId > 0 && billingCycle === requestedCycle) return requested;
-    return planForCycle(plans, billingCycle);
+    const requested = plans.find((plan) => plan.id === requestedPlanId) ?? null;
+    if (requested && requestedPlanId > 0 && billingCycle === requestedCycle) {
+      return requested;
+    }
+    return siblingPlanForCycle(plans, requested, billingCycle);
   }, [plans, requestedPlanId, billingCycle, requestedCycle]);
 
   const priceLabel = selectedPlan ? formatMoney(selectedPlan.price, selectedPlan.currency) : "—";
