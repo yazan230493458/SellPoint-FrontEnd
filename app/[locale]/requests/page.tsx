@@ -167,7 +167,7 @@ const RequestsPage = () => {
  return (
  <>
  <Header />
- <main className="mt-30 flex min-h-dvh flex-col items-center bg-canvas px-3 text-ink">
+ <main className="sp-page-gutter mt-30 flex min-h-dvh flex-col items-center bg-canvas pb-16 text-ink">
  <section className="flex w-full max-w-7xl flex-col gap-6 py-6">
  <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
  <div>

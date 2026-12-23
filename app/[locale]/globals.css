@@ -194,6 +194,22 @@
  background-color: transparent;
 }
 
+@utility sp-page-gutter {
+ padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+ .sp-page-gutter {
+ padding-inline: 1.5rem;
+ }
+}
+
+@media (min-width: 1024px) {
+ .sp-page-gutter {
+ padding-inline: 2rem;
+ }
+}
+
 @utility sp-panel {
  background-color: color-mix(in srgb, var(--sp-surface) 92%, transparent);
  border: 1px solid var(--sp-border-accent);

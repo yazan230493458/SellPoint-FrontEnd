@@ -145,7 +145,7 @@ const LoginForm = ({ csrfToken }: { csrfToken: string }) => {
  <div className="min-h-dvh bg-transparent text-ink">
  <Alert />
  <Header />
- <main className="flex flex-col gap-8 sm:gap-10 items-center p-3 sm:px-5 pt-28 sm:pt-36 pb-8">
+ <main className="sp-page-gutter flex flex-col gap-8 sm:gap-10 items-center pt-28 sm:pt-36 pb-8">
  <div className="w-full max-w-2xl flex flex-col justify-center items-center gap-3 sm:gap-5 text-center">
  <h1 className="text-3xl sm:text-5xl font-bold">{t("welcomeBack")}</h1>
  <p className="text-sm sm:text-base text-subtle dark:text-muted-ink">

@@ -357,7 +357,7 @@ const UserStorePage = () => {
  />
 
  <div>
- <main className="flex min-h-dvh flex-col items-center space-y-6 bg-canvas p-1 text-ink">
+ <main className="sp-page-gutter flex min-h-dvh flex-col items-center space-y-6 bg-canvas py-4 pb-16 text-ink">
  <section className="w-full max-w-7xl flex flex-col space-y-6">
  <StorePageHeader
  isPreview={isPreview}

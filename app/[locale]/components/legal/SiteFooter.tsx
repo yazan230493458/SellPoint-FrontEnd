@@ -1,7 +1,7 @@
 "use client";
 
 import { Cookie } from "lucide-react";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import BaseLink from "@/app/[locale]/components/ui/BaseLink";
 import Slogan from "@/app/[locale]/components/ui/Slogan";
@@ -10,6 +10,7 @@ import { features } from "@/app/[locale]/features";
 import { usePathname } from "@/i18n/navigation";
 import { useAsideStore } from "@/store/aside.store";
 import { openCookieSettings } from "@/lib/cookie-consent";
+import { createBorder } from "@/lib/border";
 
 type FooterLink = {
   href: string;
@@ -69,19 +70,39 @@ const isDockedLayoutAside = (node: HTMLElement, dashboard: boolean) => {
   return rect.width > 40 && rect.height > 40 && onStartEdge;
 };
 
-const readLayoutFrame = (dashboard: boolean): LayoutFrame => {
+const readLayoutFrame = (
+  dashboard: boolean,
+  footer: HTMLElement | null,
+): LayoutFrame => {
   const rtl = getComputedStyle(document.documentElement).direction === "rtl";
   const viewport = document.documentElement.clientWidth;
+  const footerRect = footer?.getBoundingClientRect();
+  const originStart = footerRect
+    ? rtl
+      ? footerRect.right
+      : footerRect.left
+    : rtl
+      ? viewport
+      : 0;
+  const originEnd = footerRect
+    ? rtl
+      ? footerRect.left
+      : footerRect.right
+    : rtl
+      ? 0
+      : viewport;
   const header = [...document.querySelectorAll("header")].find(
     (node) => getComputedStyle(node).position === "fixed",
   );
 
   if (header) {
     const rect = header.getBoundingClientRect();
+    const headerStart = rtl ? rect.right : rect.left;
+    const headerEnd = rtl ? rect.left : rect.right;
     return {
       mode: "header",
-      start: Math.max(0, Math.round(rtl ? viewport - rect.right : rect.left)),
-      end: Math.max(0, Math.round(rtl ? rect.left : viewport - rect.right)),
+      start: Math.max(0, Math.round(rtl ? originStart - headerStart : headerStart - originStart)),
+      end: Math.max(0, Math.round(rtl ? headerEnd - originEnd : originEnd - headerEnd)),
     };
   }
 
@@ -93,7 +114,7 @@ const readLayoutFrame = (dashboard: boolean): LayoutFrame => {
   return {
     mode: "dashboard",
     start: rect
-      ? Math.max(0, Math.round(rtl ? viewport - rect.left : rect.right))
+      ? Math.max(0, Math.round(rtl ? originStart - rect.left : rect.right - originStart))
       : 0,
     end: 0,
   };
@@ -106,6 +127,7 @@ const SiteFooter = () => {
   const year = new Date().getFullYear();
   const dashboardRoute = pathname.startsWith("/stores/");
   const [frame, setFrame] = useState<LayoutFrame | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
     let animationFrame = 0;
@@ -113,7 +135,7 @@ const SiteFooter = () => {
     const update = () => {
       cancelAnimationFrame(animationFrame);
       animationFrame = requestAnimationFrame(() => {
-        const next = readLayoutFrame(dashboardRoute);
+        const next = readLayoutFrame(dashboardRoute, footerRef.current);
         setFrame((current) =>
           current &&
           current.start === next.start &&
@@ -132,6 +154,7 @@ const SiteFooter = () => {
       document.querySelectorAll("header, aside").forEach((node) => {
         resizeObserver.observe(node);
       });
+      if (footerRef.current) resizeObserver.observe(footerRef.current);
     };
 
     observeLayout();
@@ -199,51 +222,67 @@ const SiteFooter = () => {
 
   return (
     <footer
-      className={`relative z-10 mt-auto border-t border-line bg-canvas text-ink transition-[padding] duration-200 dark:bg-surface ${fallbackInset}`}
-      style={
-        frame
-          ? {
-              paddingInlineStart: frame.start,
-              paddingInlineEnd: frame.end,
-            }
-          : undefined
-      }
+      ref={footerRef}
+      className="relative z-10 mt-auto overflow-visible bg-transparent text-ink"
     >
-      <div className={`${innerClass} py-10 sm:py-12 lg:py-14`}>
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[minmax(16rem,1.4fr)_repeat(4,minmax(0,1fr))] lg:gap-8">
-          <div className="min-w-0 md:col-span-2 lg:col-span-1">
-            <Slogan text />
-            <p className="mt-4 max-w-sm text-sm leading-7 text-muted-ink">
-              {t("description")}
-            </p>
-          </div>
-
-          <FooterColumn title={t("explore")} links={exploreLinks} />
-          <FooterColumn title={t("platform")} links={platformLinks} />
-          <FooterColumn title={t("account")} links={accountLinks} />
-          <FooterColumn title={t("legal")} links={legalLinks} />
-        </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-16 bottom-0 overflow-hidden"
+      >
+        <div className="absolute start-[24%] top-4 size-48 bg-violet-500/10 blur-3xl dark:bg-violet-400/15" />
+        <div className="absolute end-[18%] bottom-2 size-36 bg-violet-600/10 blur-3xl dark:bg-violet-500/10" />
       </div>
+      <div
+        className={`relative transition-[margin] duration-200 ${fallbackInset}`}
+        style={
+          frame
+            ? {
+                marginInlineStart: frame.start,
+                marginInlineEnd: frame.end,
+              }
+            : undefined
+        }
+      >
+      {createBorder(
+        <div className="relative overflow-visible bg-canvas/95 text-ink dark:bg-surface/95">
+          <div className={`${innerClass} py-10 sm:py-12 lg:py-14`}>
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[minmax(16rem,1.4fr)_repeat(4,minmax(0,1fr))] lg:gap-8">
+              <div className="min-w-0 md:col-span-2 lg:col-span-1">
+                <Slogan text />
+                <p className="mt-4 max-w-sm text-sm leading-7 text-muted-ink">
+                  {t("description")}
+                </p>
+              </div>
 
-      <div className="border-t border-line">
-        <div
-          className={`${innerClass} flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between`}
-        >
-          <p className="text-xs leading-6 text-subtle">
-            {t("copyright", { year })}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <LanguageSwitcher menuPlacement="up" menuAlign="responsive" />
-            <button
-              type="button"
-              onClick={() => openCookieSettings()}
-              className="inline-flex h-10 items-center gap-2 border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-raised dark:bg-raised dark:hover:bg-surface"
-            >
-              <Cookie className="size-4" aria-hidden />
-              {t("cookieSettings")}
-            </button>
+              <FooterColumn title={t("explore")} links={exploreLinks} />
+              <FooterColumn title={t("platform")} links={platformLinks} />
+              <FooterColumn title={t("account")} links={accountLinks} />
+              <FooterColumn title={t("legal")} links={legalLinks} />
+            </div>
           </div>
-        </div>
+
+          <div className="border-t border-line">
+            <div
+              className={`${innerClass} flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between`}
+            >
+              <p className="text-xs leading-6 text-subtle">
+                {t("copyright", { year })}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <LanguageSwitcher menuPlacement="up" menuAlign="responsive" />
+                <button
+                  type="button"
+                  onClick={() => openCookieSettings()}
+                  className="inline-flex h-10 items-center gap-2 border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-raised dark:bg-raised dark:hover:bg-surface"
+                >
+                  <Cookie className="size-4" aria-hidden />
+                  {t("cookieSettings")}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+      )}
       </div>
     </footer>
   );

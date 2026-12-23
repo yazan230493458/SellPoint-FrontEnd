@@ -294,7 +294,7 @@ const RegistrationForm = ({ csrfToken }: { csrfToken: string }) => {
  <Alert />
 
  <Header />
- <main className="flex flex-col gap-8 sm:gap-10 items-center px-3 sm:px-5 pt-28 sm:pt-36 pb-10">
+ <main className="sp-page-gutter flex flex-col gap-8 sm:gap-10 items-center pt-28 sm:pt-36 pb-10">
  <div className="w-full max-w-2xl flex flex-col justify-center items-center gap-3 sm:gap-5 text-center">
  <h1 className="text-3xl sm:text-5xl font-bold">
  {t("createAccount")}

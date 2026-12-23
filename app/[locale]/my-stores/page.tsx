@@ -74,7 +74,7 @@ const MyStore = () => {
  <>
  <Alert />
  <Header />
- <main className="min-h-dvh flex flex-col items-center space-y-6 pt-28 bg-canvas text-ink transition-colors duration-200">
+ <main className="sp-page-gutter min-h-dvh flex flex-col items-center space-y-6 pt-28 pb-16 bg-canvas text-ink transition-colors duration-200">
  <section className="w-full max-w-7xl flex flex-col space-y-6">
  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-line dark:border-line">
  <div className="flex flex-col space-y-1">

@@ -204,7 +204,7 @@ const RequestDetailsPage = () => {
  return (
  <>
  <Header />
- <main className="mt-30 flex min-h-dvh items-center justify-center bg-canvas" aria-busy="true">
+ <main className="sp-page-gutter mt-30 flex min-h-dvh items-center justify-center bg-canvas" aria-busy="true">
  <div className="h-10 w-48 animate-pulse border border-line bg-surface" />
  </main>
  </>
@@ -215,7 +215,7 @@ const RequestDetailsPage = () => {
  return (
  <>
  <Header />
- <main className="mt-30 flex min-h-dvh items-center justify-center bg-canvas px-3">
+ <main className="sp-page-gutter mt-30 flex min-h-dvh items-center justify-center bg-canvas">
  <div className="border border-line-accent bg-surface p-8 text-center">
  <p>{error || t("notFound")}</p>
  <BaseLink href="/requests" className="mt-4 inline-flex text-sm font-semibold text-violet-500">
@@ -237,7 +237,7 @@ const RequestDetailsPage = () => {
  return (
  <>
  <Header />
- <main className="mt-30 flex min-h-dvh flex-col items-center bg-canvas px-3 text-ink">
+ <main className="sp-page-gutter mt-30 flex min-h-dvh flex-col items-center bg-canvas pb-16 text-ink">
  <section className="flex w-full max-w-5xl flex-col gap-6 py-6">
  <div className="flex flex-wrap items-start justify-between gap-3">
  <div>

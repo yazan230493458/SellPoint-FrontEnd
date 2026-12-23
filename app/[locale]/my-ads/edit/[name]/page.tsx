@@ -248,7 +248,7 @@ export default function EditAdPage({ params }: PageProps) {
  <>
  <Alert />
  <Header />
- <main className="min-h-dvh mt-30 flex flex-col items-center p-3 space-y-6 bg-canvas text-ink transition-colors duration-200">
+ <main className="sp-page-gutter min-h-dvh mt-30 flex flex-col items-center py-6 pb-16 space-y-6 bg-canvas text-ink transition-colors duration-200">
  <section className="w-full max-w-4xl flex flex-col space-y-6">
  <div className="flex items-center justify-between pb-4 border-b border-line dark:border-line">
  <div className="flex items-center gap-3">
