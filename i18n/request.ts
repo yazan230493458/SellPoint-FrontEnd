@@ -5,30 +5,50 @@ import { deepMergeMessages } from "./deep-merge";
 import { defaultLocale } from "./locales";
 
 const loadMessages = async (locale: string) => {
-  try {
-    return (await import(`../messages/${locale}.json`)).default as Record<
-      string,
-      unknown
-    >;
-  } catch {
-    return null;
-  }
+ try {
+ return (await import(`../messages/${locale}.json`)).default as Record<
+ string,
+ unknown
+ >;
+ } catch {
+ return null;
+ }
+};
+
+const loadLegalMessages = async (locale: string) => {
+ try {
+ return (await import(`../messages/legal/${locale}.json`)).default as Record<
+ string,
+ unknown
+ >;
+ } catch {
+ return null;
+ }
 };
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  const requestedLocale = await requestLocale;
-  const locale = hasLocale(routing.locales, requestedLocale)
-    ? requestedLocale
-    : routing.defaultLocale;
+ const requestedLocale = await requestLocale;
+ const locale = hasLocale(routing.locales, requestedLocale)
+ ? requestedLocale
+ : routing.defaultLocale;
 
-  const english = (await loadMessages(defaultLocale)) ?? {};
-  if (locale === defaultLocale) {
-    return { locale, messages: english };
-  }
+ const english = (await loadMessages(defaultLocale)) ?? {};
+ const englishLegal = (await loadLegalMessages(defaultLocale)) ?? {};
+ const englishMessages = { ...english, LegalDocs: englishLegal };
+ if (locale === defaultLocale) {
+ return { locale, messages: englishMessages };
+ }
 
-  const localized = await loadMessages(locale);
-  return {
-    locale,
-    messages: localized ? deepMergeMessages(english, localized) : english,
-  };
+ const localized = await loadMessages(locale);
+ const localizedLegal = await loadLegalMessages(locale);
+ const merged = localized ? deepMergeMessages(english, localized) : english;
+ return {
+ locale,
+ messages: {
+ ...merged,
+ LegalDocs: localizedLegal
+ ? deepMergeMessages(englishLegal, localizedLegal)
+ : englishLegal,
+ },
+ };
 });

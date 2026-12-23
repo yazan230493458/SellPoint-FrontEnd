@@ -9,25 +9,25 @@
  */
 
 export const SECURITY_HEADER_VALUES = {
-  "X-Frame-Options": "DENY",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy":
-    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "X-DNS-Prefetch-Control": "off",
+ "X-Frame-Options": "DENY",
+ "X-Content-Type-Options": "nosniff",
+ "Referrer-Policy": "strict-origin-when-cross-origin",
+ "Permissions-Policy":
+ "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+ "Cross-Origin-Opener-Policy": "same-origin",
+ "X-DNS-Prefetch-Control": "off",
 } as const;
 
 /** One year; includeSubDomains covers host-only subdomains of this site. */
 export const HSTS_VALUE = "max-age=31536000; includeSubDomains";
 
 const sharedLockdownDirectives = [
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "frame-src 'none'",
-  "manifest-src 'self'",
+ "object-src 'none'",
+ "base-uri 'self'",
+ "form-action 'self'",
+ "frame-ancestors 'none'",
+ "frame-src 'none'",
+ "manifest-src 'self'",
 ] as const;
 
 /**
@@ -40,27 +40,27 @@ const sharedLockdownDirectives = [
  * what ZAP flags and weakens stylesheet injection defenses.
  */
 export const buildContentSecurityPolicy = (nonce: string) => {
-  const isDev = process.env.NODE_ENV === "development";
+ const isDev = process.env.NODE_ENV === "development";
 
-  const directives = [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
-    `style-src 'self' 'nonce-${nonce}'`,
-    `style-src-elem 'self' 'nonce-${nonce}'`,
-    "style-src-attr 'unsafe-inline'",
-    "img-src 'self' blob: data:",
-    "font-src 'self' data:",
-    "connect-src 'self'",
-    "media-src 'self' blob:",
-    "worker-src 'self' blob:",
-    ...sharedLockdownDirectives,
-  ];
+ const directives = [
+ "default-src 'self'",
+ `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+ `style-src 'self' 'nonce-${nonce}'`,
+ `style-src-elem 'self' 'nonce-${nonce}'`,
+ "style-src-attr 'unsafe-inline'",
+ "img-src 'self' blob: data:",
+ "font-src 'self' data:",
+ "connect-src 'self'",
+ "media-src 'self' blob:",
+ "worker-src 'self' blob:",
+ ...sharedLockdownDirectives,
+ ];
 
-  if (!isDev) {
-    directives.push("upgrade-insecure-requests");
-  }
+ if (!isDev) {
+ directives.push("upgrade-insecure-requests");
+ }
 
-  return directives.join("; ");
+ return directives.join("; ");
 };
 
 /**
@@ -68,73 +68,73 @@ export const buildContentSecurityPolicy = (nonce: string) => {
  * No scripts or styles are expected to execute in these responses.
  */
 export const buildStaticContentSecurityPolicy = () => {
-  const isDev = process.env.NODE_ENV === "development";
-  const directives = [
-    "default-src 'none'",
-    "script-src 'none'",
-    "style-src 'none'",
-    "img-src 'none'",
-    "font-src 'none'",
-    "connect-src 'none'",
-    "media-src 'none'",
-    "worker-src 'none'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-    "frame-ancestors 'none'",
-    "frame-src 'none'",
-    "manifest-src 'none'",
-  ];
+ const isDev = process.env.NODE_ENV === "development";
+ const directives = [
+ "default-src 'none'",
+ "script-src 'none'",
+ "style-src 'none'",
+ "img-src 'none'",
+ "font-src 'none'",
+ "connect-src 'none'",
+ "media-src 'none'",
+ "worker-src 'none'",
+ "object-src 'none'",
+ "base-uri 'none'",
+ "form-action 'none'",
+ "frame-ancestors 'none'",
+ "frame-src 'none'",
+ "manifest-src 'none'",
+ ];
 
-  if (!isDev) {
-    directives.push("upgrade-insecure-requests");
-  }
+ if (!isDev) {
+ directives.push("upgrade-insecure-requests");
+ }
 
-  return directives.join("; ");
+ return directives.join("; ");
 };
 
 export const applySecurityHeaders = (
-  headers: Headers,
-  options?: { csp?: string; includeHsts?: boolean },
+ headers: Headers,
+ options?: { csp?: string; includeHsts?: boolean },
 ) => {
-  for (const [key, value] of Object.entries(SECURITY_HEADER_VALUES)) {
-    headers.set(key, value);
-  }
+ for (const [key, value] of Object.entries(SECURITY_HEADER_VALUES)) {
+ headers.set(key, value);
+ }
 
-  if (options?.csp) {
-    headers.set("Content-Security-Policy", options.csp);
-  }
+ if (options?.csp) {
+ headers.set("Content-Security-Policy", options.csp);
+ }
 
-  const includeHsts =
-    options?.includeHsts ??
-    (process.env.NODE_ENV === "production" && process.env.DISABLE_HSTS !== "1");
-  if (includeHsts) {
-    headers.set("Strict-Transport-Security", HSTS_VALUE);
-  }
+ const includeHsts =
+ options?.includeHsts ??
+ (process.env.NODE_ENV === "production" && process.env.DISABLE_HSTS !== "1");
+ if (includeHsts) {
+ headers.set("Strict-Transport-Security", HSTS_VALUE);
+ }
 };
 
 export const nextConfigSecurityHeaders = (): Array<{ key: string; value: string }> => {
-  const headers: Array<{ key: string; value: string }> = Object.entries(
-    SECURITY_HEADER_VALUES,
-  ).map(([key, value]) => ({
-    key,
-    value,
-  }));
+ const headers: Array<{ key: string; value: string }> = Object.entries(
+ SECURITY_HEADER_VALUES,
+ ).map(([key, value]) => ({
+ key,
+ value,
+ }));
 
-  if (process.env.NODE_ENV === "production" && process.env.DISABLE_HSTS !== "1") {
-    headers.push({
-      key: "Strict-Transport-Security",
-      value: HSTS_VALUE,
-    });
-  }
+ if (process.env.NODE_ENV === "production" && process.env.DISABLE_HSTS !== "1") {
+ headers.push({
+ key: "Strict-Transport-Security",
+ value: HSTS_VALUE,
+ });
+ }
 
-  return headers;
+ return headers;
 };
 
 export const nextConfigStaticCspHeaders = (): Array<{ key: string; value: string }> => [
-  ...nextConfigSecurityHeaders(),
-  {
-    key: "Content-Security-Policy",
-    value: buildStaticContentSecurityPolicy(),
-  },
+ ...nextConfigSecurityHeaders(),
+ {
+ key: "Content-Security-Policy",
+ value: buildStaticContentSecurityPolicy(),
+ },
 ];

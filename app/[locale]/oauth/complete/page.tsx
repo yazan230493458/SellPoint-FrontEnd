@@ -2,85 +2,121 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { ApiError, apiRequest } from "@/lib/api";
 import { applyAuthResponse } from "@/lib/auth-session";
-import { consumeAuthReturn } from "@/lib/auth-return";
+import { clearAuthReturn } from "@/lib/auth-return";
 import type { AuthResponse } from "@/lib/ads";
+import { POLICY_VERSION } from "@/lib/legal-meta";
 import BaseLink from "../../components/ui/BaseLink";
+import Header from "../../components/main/Header";
 
 const OAuthCompleteClient = () => {
-  const t = useTranslations("AuthPage");
-  const locale = useLocale();
-  const searchParams = useSearchParams();
-  const code = searchParams.get("code")?.trim() ?? "";
-  const [error, setError] = useState("");
+ const t = useTranslations("AuthPage");
+ const router = useRouter();
+ const searchParams = useSearchParams();
+ const code = searchParams.get("code")?.trim() ?? "";
+ const [error, setError] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    if (!code || code.length < 20) {
-      setError(t("oauthFailed"));
-      return;
-    }
+ useEffect(() => {
+ let cancelled = false;
+ if (!code || code.length < 20) {
+ setError(t("oauthFailed"));
+ return;
+ }
 
-    void apiRequest<AuthResponse>("/api/auth/oauth/complete", {
-      method: "POST",
-      auth: false,
-      body: { code },
-    })
-      .then((payload) => {
-        if (cancelled) return;
-        applyAuthResponse(payload);
-        const next = consumeAuthReturn();
-        window.location.replace(next === "/" ? `/${locale}` : `/${locale}${next}`);
-      })
-      .catch((reason: unknown) => {
-        if (cancelled) return;
-        if (reason instanceof ApiError) {
-          setError(reason.message || t("oauthFailed"));
-          return;
-        }
-        setError(t("oauthFailed"));
-      });
+ void apiRequest<AuthResponse>("/api/auth/oauth/complete", {
+ method: "POST",
+ auth: false,
+ body: { code },
+ })
+ .then(async (payload) => {
+ if (cancelled) return;
+ applyAuthResponse(payload);
+ clearAuthReturn();
+ const pendingConsent = sessionStorage.getItem("sp_pending_consent");
+ if (pendingConsent) {
+ try {
+ const parsed = JSON.parse(pendingConsent) as {
+ acceptTerms?: boolean;
+ privacyNoticeAcknowledged?: boolean;
+ marketingConsent?: boolean;
+ policyVersion?: string;
+ };
+ if (parsed.acceptTerms && parsed.privacyNoticeAcknowledged && parsed.policyVersion === POLICY_VERSION) {
+ await apiRequest("/api/legal/accept", {
+ method: "POST",
+ body: {
+ acceptTerms: true,
+ privacyNoticeAcknowledged: true,
+ marketingConsent: Boolean(parsed.marketingConsent),
+ policyVersion: POLICY_VERSION,
+ source: "oauth",
+ },
+ });
+ }
+ } catch {
+ // The consent gate will request acceptance if recording fails.
+ }
+ sessionStorage.removeItem("sp_pending_consent");
+ }
+ const status = await apiRequest<{ needsAcceptance?: boolean }>("/api/legal/me").catch(() => null);
+ if (cancelled) return;
+ router.replace(status?.needsAcceptance ? "/legal/accept" : "/");
+ })
+ .catch((reason: unknown) => {
+ if (cancelled) return;
+ if (reason instanceof ApiError) {
+ setError(reason.message || t("oauthFailed"));
+ return;
+ }
+ setError(t("oauthFailed"));
+ });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [code, locale, t]);
+ return () => {
+ cancelled = true;
+ };
+ }, [code, router, t]);
 
-  return (
-    <div className="mx-auto flex min-h-[50vh] w-full max-w-md flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-      {error ? (
-        <>
-          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
-            {error}
-          </p>
-          <BaseLink
-            href="/log-in"
-            className="inline-flex h-10 items-center justify-center rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-          >
-            {t("logIn")}
-          </BaseLink>
-        </>
-      ) : (
-        <p className="text-sm text-zinc-600 dark:text-zinc-300" role="status">
-          …
-        </p>
-      )}
-    </div>
-  );
+ return (
+ <>
+ <Header />
+ <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-4 py-28">
+ <div className="flex w-full flex-col items-center gap-4 border border-line-accent bg-surface px-6 py-10 text-center shadow-[0_0_24px_rgba(124,58,237,0.16)]">
+ {error ? (
+ <>
+ <p className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-danger-fg" role="alert">
+ {error}
+ </p>
+ <BaseLink
+ href="/log-in"
+ className="inline-flex h-10 items-center justify-center bg-violet-600 px-5 text-sm font-medium text-white shadow-[0_0_18px_rgba(124,58,237,0.28)] hover:bg-violet-500"
+ >
+ {t("logIn")}
+ </BaseLink>
+ </>
+ ) : (
+ <p className="text-sm text-muted-ink" role="status">
+ {t("oauthLoading")}
+ </p>
+ )}
+ </div>
+ </main>
+ </>
+ );
 };
 
 const OAuthCompletePage = () => (
-  <Suspense
-    fallback={
-      <div className="mx-auto flex min-h-[50vh] w-full max-w-md items-center justify-center px-4 py-16">
-        <div className="h-10 w-40 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
-      </div>
-    }
-  >
-    <OAuthCompleteClient />
-  </Suspense>
+ <Suspense
+ fallback={
+ <div className="mx-auto flex min-h-dvh w-full max-w-md items-center justify-center px-4 py-28">
+ <div className="h-10 w-40 animate-pulse border border-line-accent bg-surface motion-reduce:animate-none" />
+ </div>
+ }
+ >
+ <OAuthCompleteClient />
+ </Suspense>
 );
 
 export default OAuthCompletePage;

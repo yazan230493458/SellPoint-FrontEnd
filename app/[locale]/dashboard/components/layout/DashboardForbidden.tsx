@@ -6,23 +6,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Header from "../../../components/main/Header";
 
 const DashboardForbidden = () => {
-  const t = useTranslations("Dashboard");
+ const t = useTranslations("Dashboard");
 
-  return (
-    <main className="min-h-dvh bg-background px-4 pt-28">
-      <Header />
-      <Card className="mx-auto mt-12 max-w-md text-center shadow-lg">
-        <CardHeader className="items-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-            <ShieldAlert className="size-6" />
-          </div>
-          <CardTitle className="text-xl">{t("forbiddenTitle")}</CardTitle>
-          <CardDescription>{t("forbiddenDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent />
-      </Card>
-    </main>
-  );
+ return (
+ <main className="min-h-dvh bg-background px-4 pt-28">
+ <Header />
+ <Card className="mx-auto mt-12 max-w-md text-center shadow-lg">
+ <CardHeader className="items-center">
+ <div className="flex size-12 items-center justify-center bg-destructive/10 text-destructive">
+ <ShieldAlert className="size-6" />
+ </div>
+ <CardTitle className="text-xl">{t("forbiddenTitle")}</CardTitle>
+ <CardDescription>{t("forbiddenDescription")}</CardDescription>
+ </CardHeader>
+ <CardContent />
+ </Card>
+ </main>
+ );
 };
 
 export default DashboardForbidden;

@@ -2,114 +2,117 @@
 
 import * as React from "react"
 import { cn } from "cn"
+import { createBorder } from "@/lib/border"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
-  return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
-  )
+ return createBorder(
+ <div className="bg-canvas text-ink">
+ <div
+ data-slot="table-container"
+ className="relative w-full overflow-x-auto"
+ >
+ <table
+ data-slot="table"
+ className={cn("w-full caption-bottom text-sm", className)}
+ {...props}
+ />
+ </div>
+ </div>,
+ )
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return (
-    <thead
-      data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
-      {...props}
-    />
-  )
+ return (
+ <thead
+ data-slot="table-header"
+ className={cn("[&_tr]:border-b", className)}
+ {...props}
+ />
+ )
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
-  return (
-    <tbody
-      data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
-      {...props}
-    />
-  )
+ return (
+ <tbody
+ data-slot="table-body"
+ className={cn("[&_tr:last-child]:border-0", className)}
+ {...props}
+ />
+ )
 }
 
 function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
-  return (
-    <tfoot
-      data-slot="table-footer"
-      className={cn(
-        "border-t border-zinc-300/20 bg-zinc-100 font-medium dark:border-zinc-700/20 dark:bg-zinc-800 [&>tr]:last:border-b-0",
-        className
-      )}
-      {...props}
-    />
-  )
+ return (
+ <tfoot
+ data-slot="table-footer"
+ className={cn(
+ "border-t border-line-accent bg-surface font-medium dark:border-line dark:bg-raised [&>tr]:last:border-b-0",
+ className
+ )}
+ {...props}
+ />
+ )
 }
 
 function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return (
-    <tr
-      data-slot="table-row"
-      className={cn(
-        "border-b border-zinc-200 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-800/60 has-aria-expanded:bg-zinc-100 dark:has-aria-expanded:bg-zinc-800/60 data-[state=selected]:bg-zinc-200 dark:data-[state=selected]:bg-zinc-800",
-        className
-      )}
-      {...props}
-    />
-  )
+ return (
+ <tr
+ data-slot="table-row"
+ className={cn(
+ "border-b border-line transition-colors hover:bg-surface dark:border-line dark:hover:bg-raised/60 has-aria-expanded:bg-surface dark:has-aria-expanded:bg-raised/60 data-[state=selected]:bg-raised dark:data-[state=selected]:bg-raised",
+ className
+ )}
+ {...props}
+ />
+ )
 }
 
 function TableHead({ className, ...props }: React.ComponentProps<"th">) {
-  return (
-    <th
-      data-slot="table-head"
-      className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-zinc-900 dark:text-zinc-100 [&:has([role=checkbox])]:pr-0",
-        className
-      )}
-      {...props}
-    />
-  )
+ return (
+ <th
+ data-slot="table-head"
+ className={cn(
+ "h-11 bg-surface px-3 text-start align-middle text-xs font-semibold tracking-wide text-ink-secondary uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+ className
+ )}
+ {...props}
+ />
+ )
 }
 
 function TableCell({ className, ...props }: React.ComponentProps<"td">) {
-  return (
-    <td
-      data-slot="table-cell"
-      className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
-        className
-      )}
-      {...props}
-    />
-  )
+ return (
+ <td
+ data-slot="table-cell"
+ className={cn(
+ "h-12 px-3 align-middle whitespace-nowrap text-ink-secondary [&:has([role=checkbox])]:pe-0",
+ className
+ )}
+ {...props}
+ />
+ )
 }
 
 function TableCaption({
-  className,
-  ...props
+ className,
+ ...props
 }: React.ComponentProps<"caption">) {
-  return (
-    <caption
-      data-slot="table-caption"
-      className={cn("mt-4 text-sm text-zinc-500 dark:text-zinc-400", className)}
-      {...props}
-    />
-  )
+ return (
+ <caption
+ data-slot="table-caption"
+ className={cn("mt-4 text-sm text-subtle dark:text-muted-ink", className)}
+ {...props}
+ />
+ )
 }
 
 export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
+ Table,
+ TableHeader,
+ TableBody,
+ TableFooter,
+ TableHead,
+ TableRow,
+ TableCell,
+ TableCaption,
 }

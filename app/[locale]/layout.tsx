@@ -16,6 +16,10 @@ import { CspNonceProvider } from "@/components/csp-nonce";
 import MobileNav from "./components/main/MobileNav";
 import SessionBridge from "./components/session-bridge";
 import LocaleHistory from "./components/locale-history";
+import CookieConsentBanner from "./components/legal/CookieConsentBanner";
+import ConsentGate from "./components/legal/ConsentGate";
+import OptionalIntegrations from "./components/legal/OptionalIntegrations";
+import { circle } from "@/lib/circle";
 import {
   arabicScriptLocales,
   getLocaleConfig,
@@ -97,7 +101,7 @@ export default async function RootLayout({
       lang={currentLocale}
       dir={dir}
       suppressHydrationWarning
-      className={`${authorFont.variable} ${cairoFont.variable} ${hebrewFont.variable} h-full antialiased`}
+      className={`dark ${authorFont.variable} ${cairoFont.variable} ${hebrewFont.variable} h-full antialiased`}
     >
       <body
         className={`min-h-full ${
@@ -112,19 +116,25 @@ export default async function RootLayout({
           <CspNonceProvider nonce={nonce}>
             <ThemeProvider
               attribute="class"
-              defaultTheme="light"
-              enableSystem={true}
+              defaultTheme="dark"
+              enableSystem={false}
               disableTransitionOnChange
+              storageKey="theme"
               nonce={nonce}
             >
               <div
-                className="min-h-dvh min-w-0 overflow-x-clip pb-[var(--mobile-nav-height)] md:pb-0"
+                className="relative min-h-dvh min-w-0 overflow-x-clip pb-[var(--mobile-nav-height)] md:pb-0"
                 data-rtl={rtl ? "true" : "false"}
               >
+                {circle(120, 80, 180)}
+                {circle(920, 40, 220)}
                 <SessionBridge />
                 <LocaleHistory />
+                <ConsentGate />
+                <OptionalIntegrations />
                 {children}
               </div>
+              <CookieConsentBanner />
               <MobileNav />
             </ThemeProvider>
           </CspNonceProvider>

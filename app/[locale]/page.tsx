@@ -4,6 +4,7 @@ import Header from "./components/main/Header";
 import Aside from "./components/main/Aside";
 import PageContent from "./components/main/PageContent";
 import Main from "./components/main/Main";
+import SiteFooter from "./components/legal/SiteFooter";
 
 const HomePage = () => {
   return (
@@ -13,6 +14,7 @@ const HomePage = () => {
         <Header inHome />
         <Aside />
         <Main />
+        <SiteFooter />
       </PageContent>
     </>
   );

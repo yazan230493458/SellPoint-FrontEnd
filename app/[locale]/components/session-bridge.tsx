@@ -7,49 +7,49 @@ import type { AuthResponse } from "@/lib/ads";
 import { useUserStore } from "@/store/user.store";
 
 const SessionBridge = () => {
-  useEffect(() => {
-    let cancelled = false;
+ useEffect(() => {
+ let cancelled = false;
 
-    const restore = () => {
-      if (cancelled) return;
-      void apiRequest<AuthResponse>("/api/me")
-        .then((result) => {
-          if (cancelled) return;
-          if (!result.user) {
-            useUserStore.getState().clearUser();
-            return;
-          }
-          applyAuthResponse(result);
-        })
-        .catch((error: unknown) => {
-          if (cancelled) return;
-          if (error instanceof ApiError && error.status === 401) {
-            useUserStore.getState().clearUser();
-          }
-        })
-        .finally(() => {
-          if (!cancelled) useUserStore.setState({ sessionReady: true });
-        });
-    };
+ const restore = () => {
+ if (cancelled) return;
+ void apiRequest<AuthResponse>("/api/me")
+ .then((result) => {
+ if (cancelled) return;
+ if (!result.user) {
+ useUserStore.getState().clearUser();
+ return;
+ }
+ applyAuthResponse(result);
+ })
+ .catch((error: unknown) => {
+ if (cancelled) return;
+ if (error instanceof ApiError && error.status === 401) {
+ useUserStore.getState().clearUser();
+ }
+ })
+ .finally(() => {
+ if (!cancelled) useUserStore.setState({ sessionReady: true });
+ });
+ };
 
-    if (useUserStore.persist.hasHydrated()) {
-      restore();
-      return () => {
-        cancelled = true;
-      };
-    }
+ if (useUserStore.persist.hasHydrated()) {
+ restore();
+ return () => {
+ cancelled = true;
+ };
+ }
 
-    const unsubscribe = useUserStore.persist.onFinishHydration(() => {
-      restore();
-    });
+ const unsubscribe = useUserStore.persist.onFinishHydration(() => {
+ restore();
+ });
 
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, []);
+ return () => {
+ cancelled = true;
+ unsubscribe();
+ };
+ }, []);
 
-  return null;
+ return null;
 };
 
 export default SessionBridge;

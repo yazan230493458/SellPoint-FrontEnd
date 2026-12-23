@@ -1,0 +1,360 @@
+{
+  "terms": {
+    "title": "Terms and Conditions",
+    "intro": "These Terms and Conditions govern access to and use of SellPoint. SellPoint is an online marketplace that lets users publish advertisements, create stores, offer products, and communicate with other users. By creating an account or using the platform after accepting these terms, you agree to them, subject to rights that applicable law does not allow to be waived.",
+    "sections": [
+      {
+        "heading": "1. Operator and contact channels",
+        "paragraphs": [
+          "SellPoint is operated by [LEGAL_OPERATOR_NAME]. Commercial registration number: [COMMERCIAL_REGISTRATION_NUMBER]. Address for legal notices: [LEGAL_CONTACT_ADDRESS]. These placeholders must be completed by the operator before the details are treated as confirmed business information.",
+          "SellPoint does not operate a dedicated customer support department and does not promise 24/7 assistance. Legal notices, general inquiries, privacy requests, and reports of prohibited content, fraud, or account security concerns may be sent through the contact form on the website. The platform operator reviews those messages. A reply may take a reasonable time. No response time is promised unless a specific service commitment is later published.",
+          "Use the subject line to distinguish the request: start a legal notice with Legal notice, a privacy request with Privacy request, and a report of prohibited content, fraud, or account security with Abuse report."
+        ]
+      },
+      {
+        "heading": "2. Marketplace role",
+        "paragraphs": [
+          "SellPoint provides marketplace technology and related platform services. Unless a specific service is expressly offered, SellPoint is not the seller, buyer, shipper, or guarantor of a user transaction.",
+          "SellPoint does not guarantee products, sellers, buyers, prices, availability, delivery, or successful completion of a transaction. Users must evaluate the other party and the listing before deciding to buy or sell.",
+          "SellPoint does not automatically verify every product, seller, buyer, or advertisement unless a verification process is explicitly provided for that item or account."
+        ]
+      },
+      {
+        "heading": "3. Eligibility and registration",
+        "paragraphs": [
+          "You must have legal capacity to enter into these terms under applicable Saudi Arabian law. The minimum account age, if a specific age is later confirmed by the operator, is [MINIMUM_ACCOUNT_AGE].",
+          "You must provide accurate registration information and keep it current. You must not create an account by impersonating another person or by using another person's identity without authority."
+        ]
+      },
+      {
+        "heading": "4. Account responsibility",
+        "paragraphs": [
+          "You are responsible for protecting your login credentials and for activity performed through your account, subject to applicable law.",
+          "If you suspect unauthorized access, notify the platform through the available contact channel as soon as reasonably possible.",
+          "You remain responsible for content, listings, messages, and other activity that you submit through your account."
+        ]
+      },
+      {
+        "heading": "5. Advertisements and listings",
+        "paragraphs": [
+          "You are responsible for the accuracy and legality of your advertisements and store content. You must own or have permission to use uploaded images, text, and other materials.",
+          "You must not publish fraudulent, misleading, prohibited, or illegal listings. Sellers are responsible for product quality, descriptions, prices, availability, and fulfillment obligations arising from their offers."
+        ]
+      },
+      {
+        "heading": "6. Buyer and seller dealings",
+        "paragraphs": [
+          "Buyers and sellers must exercise reasonable care when dealing with each other and must verify relevant information before entering into a transaction.",
+          "Users must not use the platform for fraud, scams, or unlawful activities. Any agreement for the sale or purchase of goods or services is between the participating users, unless SellPoint expressly provides a separate service for that transaction."
+        ]
+      },
+      {
+        "heading": "7. Prohibited activities",
+        "paragraphs": [
+          "You must not engage in fraud or impersonation; offer stolen or prohibited goods; publish false advertisements; infringe intellectual property; harass or abuse others; attempt unauthorized access; manipulate the platform; or send spam or other malicious activity.",
+          "The Acceptable Use Policy, Advertising and Listing Policy, and Buyer and Seller Responsibilities form part of these terms."
+        ]
+      },
+      {
+        "heading": "8. Platform limitations",
+        "paragraphs": [
+          "The service may be interrupted temporarily for maintenance, security, or technical reasons. SellPoint does not claim the ability to monitor every transaction or to prevent every fraudulent activity.",
+          "SellPoint may investigate reported violations and take proportionate action, including restricting or suspending accounts, in accordance with its policies and applicable law.",
+          "Nothing in these terms excludes liability that cannot legally be excluded under applicable law, including mandatory consumer rights that cannot be waived."
+        ]
+      },
+      {
+        "heading": "9. Applicable law",
+        "paragraphs": [
+          "Users must comply with applicable Saudi Arabian laws and regulations, including the Personal Data Protection Law, the E-Commerce Law and its Implementing Regulations, the Electronic Transactions Law, and other applicable consumer protection and commercial rules.",
+          "These terms do not waive mandatory statutory rights."
+        ]
+      },
+      {
+        "heading": "10. Changes",
+        "paragraphs": [
+          "SellPoint may update these terms. The current version and last updated date appear on the policy page. A material update may require renewed acceptance before certain account features continue."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This Privacy Policy explains how SellPoint handles personal data in connection with the marketplace. It is a notice about processing. Acknowledging this notice is not blanket consent for every processing purpose. Optional marketing communications and optional cookies require separate choices.",
+    "sections": [
+      {
+        "heading": "1. Controller and contact",
+        "paragraphs": [
+          "The personal data controller is [LEGAL_OPERATOR_NAME]. Privacy requests may be sent through the contact form with a subject that starts with Privacy request, or to [PRIVACY_CONTACT_EMAIL] once that address is confirmed by the operator.",
+          "SellPoint does not operate a dedicated privacy or customer support department. The platform operator reviews privacy requests. No response time is promised."
+        ]
+      },
+      {
+        "heading": "2. Personal data collected",
+        "paragraphs": [
+          "Depending on how you use SellPoint, the platform may process account details such as name, username, email address, mobile number, region, and city; authentication and security records; listings, store information, messages, reviews, and reports; subscription and payment status records needed to provide paid platform features; consent records, including policy version, acceptance or rejection, and cookie preferences; and technical data needed to operate and secure the service.",
+          "SellPoint does not seek to collect more personal data than is needed for the stated purposes."
+        ]
+      },
+      {
+        "heading": "3. Purposes and legal bases",
+        "paragraphs": [
+          "Personal data is processed to create and secure accounts, publish and display listings, enable user communications, provide subscriptions and related platform features, prevent abuse, keep consent records, respond to legal or privacy requests, and comply with applicable law.",
+          "Processing may rely on performance of the platform terms, compliance with a legal obligation, a legitimate operational need that does not override your rights, or consent where consent is the appropriate basis. Marketing communications are sent only if you give optional marketing consent."
+        ]
+      },
+      {
+        "heading": "4. Sharing",
+        "paragraphs": [
+          "Information you choose to publish in a listing, store, or public profile is visible to other users. SellPoint may share personal data with service providers that host or operate the platform, or where disclosure is required by applicable law.",
+          "Hosting location: [DATA_HOSTING_LOCATION]. Cross-border transfer details, if any transfer occurs: [CROSS_BORDER_TRANSFER_DETAILS]."
+        ]
+      },
+      {
+        "heading": "5. Retention",
+        "paragraphs": [
+          "Personal data is kept for as long as needed to provide the service, keep required consent history, resolve disputes, prevent abuse, and meet legal retention duties. Consent records are kept as historical records and are not overwritten when a later preference is saved.",
+          "Account deletion disables the account. Some records may be retained where applicable law or a legitimate need to demonstrate consent or handle a dispute requires retention, and then deleted or anonymized when that need ends."
+        ]
+      },
+      {
+        "heading": "6. Your rights",
+        "paragraphs": [
+          "Subject to the Saudi Personal Data Protection Law and other applicable rules, you may request access to your personal data, correction of inaccurate data, and deletion where the law provides that right. You may also withdraw optional marketing consent at any time.",
+          "These rights are exercised through the available contact channel. Mandatory rights are not waived by this policy."
+        ]
+      },
+      {
+        "heading": "7. Security and children",
+        "paragraphs": [
+          "SellPoint uses technical and organizational measures intended to protect personal data, including authenticated sessions and access controls. No method of transmission or storage is completely secure.",
+          "The platform is not directed to children. Account eligibility is subject to legal capacity under applicable law and any confirmed minimum age stated as [MINIMUM_ACCOUNT_AGE]."
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "title": "Cookie Policy",
+    "intro": "This Cookie Policy explains how SellPoint uses cookies and similar technologies. A cookie consent banner is one control for optional technologies. It does not by itself guarantee compliance with the Saudi Personal Data Protection Law.",
+    "sections": [
+      {
+        "heading": "1. What this policy covers",
+        "paragraphs": [
+          "Cookies are small files stored by the browser. SellPoint also uses local storage for preferences such as theme, language confirmation, session display state, and cookie choices.",
+          "You can accept all cookies, reject non-essential cookies, or customize preferences. You can change optional preferences later through Cookie Settings in the footer or in Legal and Privacy settings."
+        ]
+      },
+      {
+        "heading": "2. Strictly necessary cookies",
+        "paragraphs": [
+          "Necessary cookies support authentication, security, and essential website functions. They include session cookies such as sp_access, sp_refresh, and sp_device; the CSRF cookie sp_csrf; the OAuth state cookie used during Google or GitHub sign-in; the locale cookie NEXT_LOCALE; and the sidebar_state cookie used to remember interface layout.",
+          "Necessary cookies cannot be disabled if they are essential to provide the service. Rejecting optional cookies does not disable sign-in or browsing."
+        ]
+      },
+      {
+        "heading": "3. Optional analytics and marketing",
+        "paragraphs": [
+          "Analytics cookies are optional and would be used only for website analytics if such tools are enabled. Marketing cookies are optional advertising and tracking technologies.",
+          "At the date of this policy, SellPoint does not load third-party analytics or marketing scripts. Optional categories remain available so that any future optional technology stays blocked until the related consent is given.",
+          "First-party counts of advertisement or store views used to operate listing features are service operations. They are not advertising cookies."
+        ]
+      },
+      {
+        "heading": "4. Records of your choice",
+        "paragraphs": [
+          "Cookie preferences and the policy version are stored on your device and, where possible, recorded on the platform so the choice can be demonstrated. Historical preference records are kept and are not overwritten."
+        ]
+      }
+    ]
+  },
+  "acceptable-use": {
+    "title": "Acceptable Use Policy",
+    "intro": "This policy describes conduct that is not allowed on SellPoint. It applies to accounts, listings, stores, messages, reviews, and other use of the platform.",
+    "sections": [
+      {
+        "heading": "1. Lawful use",
+        "paragraphs": [
+          "You must use SellPoint in accordance with applicable Saudi Arabian laws and these platform policies. You must not use the platform to commit or facilitate a crime."
+        ]
+      },
+      {
+        "heading": "2. Prohibited conduct",
+        "paragraphs": [
+          "Prohibited conduct includes fraud and impersonation; offering stolen or prohibited goods; publishing false advertisements; intellectual property infringement; harassment and abuse; unauthorized access to accounts, systems, or data; platform manipulation, including fake engagement; and spam or malicious activity.",
+          "You must not interfere with security features, scrape the service in a way that harms the platform, or attempt to access another user's account or consent records."
+        ]
+      },
+      {
+        "heading": "3. Reports and enforcement",
+        "paragraphs": [
+          "Users may report prohibited content, fraud, and account security concerns through the reporting tools and the contact form. The platform operator reviews reports. SellPoint may investigate and take proportionate action under the Account Suspension and Termination Policy and applicable law.",
+          "SellPoint does not claim that it can detect or prevent every violation."
+        ]
+      }
+    ]
+  },
+  "advertising": {
+    "title": "Advertising and Listing Policy",
+    "intro": "This policy applies to advertisements, store listings, product information, images, and other promotional content published on SellPoint.",
+    "sections": [
+      {
+        "heading": "1. Publisher responsibility",
+        "paragraphs": [
+          "The user who publishes a listing is responsible for its accuracy, legality, and completeness. Descriptions, prices, availability, and product condition must not be misleading.",
+          "You must own or have permission to use every image and piece of content that you upload."
+        ]
+      },
+      {
+        "heading": "2. Prohibited listings",
+        "paragraphs": [
+          "Listings must not be fraudulent, misleading, prohibited, or illegal. Stolen goods, counterfeit goods, and items whose sale is restricted or banned under applicable law must not be offered.",
+          "A listing must not impersonate another seller or misuse another person's brand, photographs, or identity."
+        ]
+      },
+      {
+        "heading": "3. Platform review",
+        "paragraphs": [
+          "SellPoint may review reported listings and remove or restrict content that appears to violate this policy or applicable law. Publication of a listing does not mean that SellPoint has verified the product, the seller, or the claims in the advertisement."
+        ]
+      }
+    ]
+  },
+  "buyer-seller": {
+    "title": "Buyer and Seller Responsibilities",
+    "intro": "SellPoint provides a place for users to discover listings and communicate. Buyers and sellers remain responsible for their own decisions and dealings.",
+    "sections": [
+      {
+        "heading": "1. Seller responsibilities",
+        "paragraphs": [
+          "Sellers are responsible for their products, descriptions, prices, availability, and fulfillment obligations. A seller must not advertise goods the seller cannot lawfully supply.",
+          "Sellers must communicate honestly and must not use the platform to deceive buyers."
+        ]
+      },
+      {
+        "heading": "2. Buyer responsibilities",
+        "paragraphs": [
+          "Buyers are responsible for evaluating sellers and products before making a purchasing decision. Buyers should review listing details, ask relevant questions, and avoid sending payment or personal information in unsafe circumstances.",
+          "Buyers must not use chargeback, complaint, or messaging tools to harass a seller or to commit fraud."
+        ]
+      },
+      {
+        "heading": "3. Platform involvement",
+        "paragraphs": [
+          "Unless SellPoint expressly provides a payment, escrow, delivery, or verification service for a transaction, the platform is not a party to the sale and does not guarantee that the parties will complete it.",
+          "Users must verify relevant information before entering into a transaction and must not use the platform for fraud, scams, or unlawful activities."
+        ]
+      }
+    ]
+  },
+  "subscriptions": {
+    "title": "Subscription, Payments and Refund Policy",
+    "intro": "This policy covers paid platform subscriptions and related platform payments. It does not make SellPoint the seller of goods listed by users.",
+    "sections": [
+      {
+        "heading": "1. Platform subscriptions",
+        "paragraphs": [
+          "SellPoint may offer subscription plans that unlock platform features for advertisements or stores. Plan names, prices, and included features are those displayed in the subscription interface at the time of purchase.",
+          "A subscription is a platform service. It is separate from any sale of goods between users."
+        ]
+      },
+      {
+        "heading": "2. Payments",
+        "paragraphs": [
+          "Payments for platform subscriptions are processed through the payment method made available in the product. You must provide accurate billing information required for that payment flow.",
+          "SellPoint does not currently present itself as collecting payment for user-to-user goods unless a checkout payment service is expressly enabled for that store or listing."
+        ]
+      },
+      {
+        "heading": "3. Refunds and statutory rights",
+        "paragraphs": [
+          "Refund handling for platform subscriptions follows [SUBSCRIPTION_REFUND_TERMS] once the operator confirms the actual refund practice, and in all cases follows mandatory rights under applicable Saudi Arabian law.",
+          "This policy does not waive a refund or cancellation right that cannot legally be waived. It also does not create a refund promise for a transaction between users unless such a service is actually provided."
+        ]
+      }
+    ]
+  },
+  "intellectual-property": {
+    "title": "Intellectual Property Policy",
+    "intro": "This policy explains ownership of platform materials and the rules for user content.",
+    "sections": [
+      {
+        "heading": "1. Platform materials",
+        "paragraphs": [
+          "SellPoint's name, interface, and original platform materials belong to the platform operator or its licensors. You may not copy or misuse those materials except as needed to use the service."
+        ]
+      },
+      {
+        "heading": "2. User content",
+        "paragraphs": [
+          "You keep ownership of content you publish, and you grant SellPoint a limited license to host, display, and process that content as needed to operate the marketplace.",
+          "You must not upload content that infringes copyright, trademark, or other intellectual property rights. You must own or have permission to use uploaded images and text."
+        ]
+      },
+      {
+        "heading": "3. Reports",
+        "paragraphs": [
+          "A rights holder may report suspected infringement through the contact form, starting the subject with Legal notice or Abuse report, and including enough information to identify the content and the claimed right. The platform operator reviews such reports and may remove or restrict content where appropriate under applicable law."
+        ]
+      }
+    ]
+  },
+  "suspension": {
+    "title": "Account Suspension and Termination Policy",
+    "intro": "This policy explains when SellPoint may restrict, suspend, or end access to an account, and how a user may close an account.",
+    "sections": [
+      {
+        "heading": "1. User closure",
+        "paragraphs": [
+          "You may request deletion of your account through the available account controls or the contact channel. Deletion disables the account. Certain records may be retained where needed for consent history, security, dispute handling, or a legal obligation."
+        ]
+      },
+      {
+        "heading": "2. Platform action",
+        "paragraphs": [
+          "SellPoint may investigate reported violations and take proportionate action, including limiting features, removing content, or suspending or terminating an account, in accordance with its policies and applicable law.",
+          "Action may be taken for fraud, prohibited listings, abuse, unauthorized access, repeated policy violations, or a legal requirement."
+        ]
+      },
+      {
+        "heading": "3. Notice and review",
+        "paragraphs": [
+          "Where appropriate and permitted by law, the platform operator may notify the account holder through the available communication channel. SellPoint does not promise a dedicated appeals department or a fixed review time.",
+          "Nothing in this policy limits a right that applicable law requires the platform to respect."
+        ]
+      }
+    ]
+  },
+  "disclaimer": {
+    "title": "Disclaimer and Platform Limitations",
+    "intro": "This document describes the limits of SellPoint's role as a marketplace platform. It does not exclude liability that applicable law does not allow to be excluded.",
+    "sections": [
+      {
+        "heading": "1. Technology platform",
+        "paragraphs": [
+          "SellPoint provides marketplace technology and related platform services. User-generated content is the responsibility of the user who publishes it.",
+          "SellPoint does not automatically verify every product, seller, buyer, or advertisement unless a verification process is explicitly provided."
+        ]
+      },
+      {
+        "heading": "2. No general guarantee",
+        "paragraphs": [
+          "SellPoint does not guarantee that users will complete transactions successfully, that listings are accurate, or that every user will act lawfully.",
+          "SellPoint does not claim the ability to monitor every transaction or to prevent every fraudulent activity."
+        ]
+      },
+      {
+        "heading": "3. Availability and enforcement",
+        "paragraphs": [
+          "Temporary service interruptions may occur. SellPoint may investigate reported violations and take proportionate action, and may restrict or suspend accounts in accordance with its policies and applicable law."
+        ]
+      },
+      {
+        "heading": "4. Non-excludable liability",
+        "paragraphs": [
+          "Nothing in the platform policies excludes or limits liability that cannot legally be excluded or limited under applicable Saudi Arabian law, including mandatory consumer protections.",
+          "These policies are not a certification that SellPoint has completed every legal compliance step. The operator must confirm business details and obtain review by a qualified Saudi legal professional."
+        ]
+      }
+    ]
+  }
+}

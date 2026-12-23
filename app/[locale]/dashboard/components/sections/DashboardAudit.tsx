@@ -4,15 +4,15 @@ import type { Row } from "../types";
 import AuditRow from "./audit/AuditRow";
 
 type DashboardAuditProps = {
-  rows: Row[];
+ rows: Row[];
 };
 
 const DashboardAudit = ({ rows }: DashboardAuditProps) => (
-  <>
-    {rows.map((row) => (
-      <AuditRow key={String(row.id)} row={row} />
-    ))}
-  </>
+ <>
+ {rows.map((row) => (
+ <AuditRow key={String(row.id)} row={row} />
+ ))}
+ </>
 );
 
 export default DashboardAudit;

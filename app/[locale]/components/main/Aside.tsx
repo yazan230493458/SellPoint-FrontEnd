@@ -13,7 +13,11 @@ import {
   MessageCircle,
   Bell,
   Gem,
+  Mail,
+  ShoppingBag,
 } from "lucide-react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import BaseLink from "@/app/[locale]/components/ui/BaseLink";
 import Button from "../ui/Button";
 import CategoriesSidePanel from "@/app/[locale]/components/ui/CategoriesSidePanel";
@@ -22,6 +26,8 @@ import { useUserStore } from "@/store/user.store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { features } from "@/app/[locale]/features";
+import { createBorder } from "@/lib/border";
+import { circle } from "@/lib/circle";
 
 const Aside = () => {
   const t = useTranslations("HomePage.aside");
@@ -31,6 +37,8 @@ const Aside = () => {
   const hydrated = useHydrated();
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const searchType = searchParams.get("type");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const username = user?.settings.account.username?.trim() ?? "";
@@ -55,6 +63,8 @@ const Aside = () => {
       ? [{ id: "stores", label: "myStores", href: "/my-stores", icon: Store }]
       : []),
     { id: "ads", label: "myAds", href: "/my-ads", icon: ListOrdered },
+ { id: "requests", label: "myRequests", href: "/my-requests", icon: ListOrdered },
+ { id: "requestOffers", label: "myRequestOffers", href: "/my-request-offers", icon: ListOrdered },
     { id: "chat", label: "myChat", href: chatHref, icon: MessageCircle },
     {
       id: "notifications",
@@ -67,8 +77,11 @@ const Aside = () => {
 
   const navLinks = [
     { id: 1, label: "Home", href: "/", icon: House },
-    { id: 2, label: "Categories", href: "/search", icon: Component },
-    { id: 3, label: "Contact Us", href: "/", icon: UserRound },
+ { id: 2, label: "Categories", href: "/search", icon: Component },
+ { id: 6, label: "classifiedAds", href: "/search?type=ads", icon: ShoppingBag },
+ { id: 7, label: "stores", href: "/search?type=stores", icon: Store },
+ { id: 5, label: "browseRequests", href: "/requests", icon: ListOrdered },
+ { id: 3, label: "Contact Us", href: "/contact", icon: Mail },
     ...(isAllowed
       ? [
           {
@@ -81,7 +94,7 @@ const Aside = () => {
       : []),
   ];
 
-  return (
+  return createBorder(
     <aside
       onMouseEnter={openAside}
       onMouseLeave={() => {
@@ -90,30 +103,41 @@ const Aside = () => {
       }}
       className={`${
         isOpen ? "md:w-64" : "md:w-20"
-      } hidden md:fixed md:z-50 md:flex md:inset-s-5 md:inset-y-5 md:rounded-2xl md:transition-all md:duration-300 md:bg-zinc-100 md:dark:bg-zinc-800 md:text-zinc-900 md:dark:text-zinc-100 md:border md:border-zinc-200 md:dark:border-zinc-700/30 md:flex-col md:justify-between md:p-2.5`}
+      } hidden overflow-visible md:fixed md:z-50 md:flex md:inset-s-5 md:inset-y-5 md:transition-all md:duration-200 md:bg-canvas/92 md:text-ink md:flex-col md:justify-between md:p-2.5 md:backdrop-blur-md`}
     >
-      <div>
-        <div className="size-11 min-w-11 md:size-15 md:min-w-15 flex justify-center items-center">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {circle(30, 40, 80)}
+      </div>
+      <div className="relative z-10">
+        <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
           <Slogan
-            className="size-full flex justify-center items-center"
+            className="flex size-full items-center justify-center"
             text={false}
           />
         </div>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const isCategories = item.label === "Categories";
             const active = isCategories
-              ? isCategoriesOpen ||
-                pathname === "/search" ||
-                pathname.startsWith("/search/")
+              ? isCategoriesOpen
               : item.label === "Home"
                 ? pathname === "/"
-                : false;
-            const itemClassName = `flex h-12 w-full items-center rounded-xl transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 md:h-15 dark:focus-visible:ring-zinc-400 ${
-              active
-                ? "bg-zinc-200 text-zinc-950 dark:bg-zinc-700 dark:text-zinc-50"
-                : "hover:bg-zinc-200/70 dark:hover:bg-zinc-700/60"
+                : item.label === "classifiedAds"
+                  ? pathname.startsWith("/search/ad") ||
+                    (pathname === "/search" && searchType === "ads")
+                  : item.label === "stores"
+                    ? pathname.startsWith("/search/store") ||
+                      (pathname === "/search" && searchType === "stores")
+                    : item.label === "browseRequests"
+                      ? pathname.startsWith("/requests")
+                      : item.label === "Contact Us"
+                        ? pathname.startsWith("/contact")
+                        : item.label === "dashboard"
+                          ? pathname.startsWith("/dashboard")
+                          : false;
+            const itemClassName = `flex h-12 w-full items-center text-ink-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 md:h-15 ${
+              active ? "bg-violet-600 text-white" : "hover:bg-violet-500/15 hover:text-ink"
             }`;
             const labelClassName = `${
               isOpen
@@ -135,8 +159,8 @@ const Aside = () => {
                   }}
                   className={itemClassName}
                 >
-                  <div className="size-11 min-w-11 md:size-15 md:min-w-15 flex justify-center items-center">
-                    <Icon className="size-6" />
+                  <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
+                    <Icon className="size-5" />
                   </div>
                   <div className={labelClassName}>{t(item.label)}</div>
                 </button>
@@ -150,8 +174,8 @@ const Aside = () => {
                 aria-current={active ? "page" : undefined}
                 className={itemClassName}
               >
-                <div className="size-11 min-w-11 md:size-15 md:min-w-15 flex justify-center items-center">
-                  <Icon className="size-6" />
+                <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
+                  <Icon className="size-5" />
                 </div>
                 <div className={labelClassName}>{t(item.label)}</div>
               </BaseLink>
@@ -160,11 +184,11 @@ const Aside = () => {
         </div>
       </div>
 
-      <div className="relative flex w-full flex-col gap-2">
+      <div className="relative z-10 flex w-full flex-col gap-2">
         {showProfile ? (
           <>
             {isDropdownOpen && isOpen && (
-              <div className="absolute w-70 -bottom-5 inset-s-[calc(100%+1rem)] mb-2 p-1.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl flex flex-col gap-1 z-50">
+              <div className="absolute inset-s-[calc(100%+1rem)] -bottom-5 z-50 mb-2 flex w-70 flex-col gap-1 border border-line-accent bg-canvas p-1.5 shadow-[0_16px_32px_rgba(0,0,0,0.4)]">
                 {profileMenuItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -181,9 +205,9 @@ const Aside = () => {
                           router.push("/settings/general");
                         }
                       }}
-                      className="flex h-10 items-center px-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors gap-3"
+                      className="flex h-10 items-center gap-3 px-2.5 text-ink-secondary transition-colors hover:bg-violet-500/10 hover:text-ink"
                     >
-                      <Icon className="size-4 text-zinc-500 dark:text-zinc-400" />
+                      <Icon className="size-4 text-accent-fg" />
                       <span className="text-xs font-medium truncate">
                         {t(item.label)}
                       </span>
@@ -196,10 +220,10 @@ const Aside = () => {
               type="button"
               onClick={() => setIsDropdownOpen((prev) => !prev)}
               aria-expanded={isDropdownOpen}
-              className="flex h-12 w-full items-center rounded-xl px-0 py-0 hover:bg-zinc-200/50 md:h-15 dark:hover:bg-zinc-700/50"
+              className="flex h-12 w-full items-center px-0 py-0 text-ink-secondary transition-colors hover:bg-violet-500/15 hover:text-ink md:h-15"
             >
-              <div className="size-11 min-w-11 md:size-15 md:min-w-15 flex justify-center items-center">
-                <UserRound className="size-6" />
+              <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
+                <UserRound className="size-5" />
               </div>
               <div
                 className={`${
@@ -214,13 +238,10 @@ const Aside = () => {
         <BaseLink
           href="/plans"
           aria-label={t("premium")}
-          className="overflow-hidden h-12 w-full flex rounded-xl border border-amber-700/40 bg-amber-50 p-0 text-amber-950 hover:bg-amber-100 md:h-15 dark:border-amber-200/35 dark:bg-amber-950/60 dark:text-amber-50 dark:hover:bg-amber-900/70"
+          className="flex h-12 w-full overflow-hidden border border-violet-400/30 bg-violet-600/20 p-0 text-accent-fg transition-colors hover:bg-violet-600/30 md:h-15"
         >
           <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
-            <Gem
-              className="size-5 text-amber-700 dark:text-amber-200"
-              aria-hidden
-            />
+            <Gem className="size-5 text-accent-fg" aria-hidden />
           </div>
           <span
             className={`${
@@ -238,8 +259,14 @@ const Aside = () => {
         open={isCategoriesOpen}
         onOpenChange={setIsCategoriesOpen}
       />
-    </aside>
+    </aside>,
   );
 };
 
-export default Aside;
+const AsideWithSearch = () => (
+  <Suspense fallback={null}>
+    <Aside />
+  </Suspense>
+);
+
+export default AsideWithSearch;
