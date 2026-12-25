@@ -11,7 +11,6 @@ import { displayStoredPrice } from "@/lib/format-price";
 import { isSafeInternalHref } from "@/lib/safe-href";
 import { useUserStore } from "@/store/user.store";
 import { useHydrated, useSessionGate } from "@/lib/use-hydrated";
-import { useAdStore } from "@/store/ad.store";
 import { useStoreStore } from "@/store/store.store";
 import Image from "next/image";
 import BaseLink from "@/app/[locale]/components/ui/BaseLink";
@@ -41,7 +40,6 @@ const FavoritesPage = () => {
  const isAuthenticated = useUserStore((state) => state.isAuthenticated);
  const sessionReady = useUserStore((state) => state.sessionReady);
 
- const ads = useAdStore((state) => state.ads);
  const stores = useStoreStore((state) => state.stores);
 
  const [isGrid, setIsGrid] = useState(true);
@@ -146,10 +144,8 @@ const FavoritesPage = () => {
  return isSafeInternalHref(item.href) ? item.href : "/settings/favorites";
  }
 
- const matchedAd = ads.find((ad) => String(ad.id) === String(item.id));
-
- if (matchedAd?.username) {
- return `/search/ad/${encodeURIComponent(matchedAd.username)}`;
+ if (item.id) {
+ return `/search/ad/${encodeURIComponent(String(item.id))}`;
  }
 
  return isSafeInternalHref(item.href) ? item.href : "/settings/favorites";

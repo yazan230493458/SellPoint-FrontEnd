@@ -592,9 +592,15 @@ const MyChatPageContent = () => {
  const withName = new URLSearchParams(window.location.search).get("with");
  if (!withName) return;
  const profile = await apiRequest<{ user: { id: number } }>(`/api/users/${encodeURIComponent(withName)}`);
+ const serviceOrderId = Number(new URLSearchParams(window.location.search).get("serviceOrderId"));
+ const projectId = Number(new URLSearchParams(window.location.search).get("projectId"));
  const created = await apiRequest<{ conversation: { id: number } }>("/api/conversations", {
  method: "POST",
- body: { sellerId: profile.user.id },
+ body: {
+ sellerId: profile.user.id,
+ ...(Number.isSafeInteger(serviceOrderId) && serviceOrderId > 0 ? { serviceOrderId } : {}),
+ ...(Number.isSafeInteger(projectId) && projectId > 0 ? { projectId } : {}),
+ },
  });
  if (cancelled) return;
  const refreshed = await apiRequest<{ conversations: Array<{ id: number; buyer: { id: number; username: string; avatarUrl: string | null }; seller: { id: number; username: string; avatarUrl: string | null }; lastMessage: string | null; lastMessageAt: string | null; unreadCount: number }> }>("/api/conversations");

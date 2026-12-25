@@ -26,6 +26,7 @@ export interface step3 {
 export interface Steps {
  id: number;
  username?: string;
+ isActive?: boolean;
  step1: step1;
  step2: step2;
  step3: step3;

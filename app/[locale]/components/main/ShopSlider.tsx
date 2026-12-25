@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { cssUrl, isSafeImageSrc } from "@/lib/safe-href";
 import {
  ShoppingBag,
  ShoppingCart,
@@ -27,6 +28,7 @@ type ShopSliderProps = {
  buttonText?: string;
  sliderProducts?: SliderProductConfig[];
  onAddToCart?: (product: SliderProductConfig) => void;
+ allowFallback?: boolean;
 };
 
 const fallbackProductIds = ["watch", "leatherBag", "earbuds"] as const;
@@ -35,10 +37,12 @@ const EmbeddedProductSlider: React.FC<{
  buttonText?: string;
  products?: SliderProductConfig[];
  onAddToCart?: (product: SliderProductConfig) => void;
+ allowFallback?: boolean;
 }> = ({
  buttonText,
  products,
  onAddToCart,
+ allowFallback = false,
 }) => {
  const t = useTranslations("Storefront");
  const [prevEl, setPrevEl] = useState<HTMLElement | null>(null);
@@ -47,12 +51,20 @@ const EmbeddedProductSlider: React.FC<{
  const resolvedProducts =
  products && products.length > 0
  ? products
- : fallbackProductIds.map((id, index) => ({
+ : allowFallback
+ ? fallbackProductIds.map((id, index) => ({
  id: `prod-${index + 1}`,
  title: t(id),
  price: ["199 SAR", "299 SAR", "149 SAR"][index],
  image: "/placeholder.png",
- }));
+ }))
+ : [];
+
+ if (resolvedProducts.length === 0) {
+ return (
+ <p className="py-8 text-center text-sm text-subtle">{t("noProductsFound")}</p>
+ );
+ }
 
  return (
  <div className="w-full mx-auto py-2 relative group">
@@ -107,12 +119,28 @@ const EmbeddedProductSlider: React.FC<{
  <SwiperSlide key={product.id}>
  <div className="p-5 bg-surface border border-line-accent flex flex-col justify-between shadow-lg shadow-black/5 dark:shadow-black/10 transition-colors duration-200 space-y-4 group/card h-full">
  <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
+ {(() => {
+ const safeImage = isSafeImageSrc(product.image) ? product.image : "/placeholder.png";
+ if (safeImage.startsWith("data:image/")) {
+ return (
+ <div
+ role="img"
+ aria-label={product.title}
+ className="absolute inset-0 h-full w-full bg-cover bg-center transition-transform duration-200 ease-in-out group-hover/card:scale-105"
+ style={{ backgroundImage: cssUrl(safeImage) }}
+ />
+ );
+ }
+ return (
  <Image
- src={product.image || "/placeholder.png"}
+ src={safeImage}
  alt={product.title}
  fill
+ unoptimized
  className="object-cover group-hover/card:scale-105 transition-transform duration-200 ease-in-out"
  />
+ );
+ })()}
  </div>
 
  <div className="flex flex-col space-y-1 text-center">
@@ -147,6 +175,7 @@ const ShopSlider: React.FC<ShopSliderProps> = ({
  buttonText,
  sliderProducts,
  onAddToCart,
+ allowFallback = false,
 }) => {
  return (
  <div className="p-6 md:p-8 bg-surface border border-line-accent shadow-lg shadow-black/5 dark:shadow-black/10 transition-colors duration-200">
@@ -154,6 +183,7 @@ const ShopSlider: React.FC<ShopSliderProps> = ({
  buttonText={buttonText}
  products={sliderProducts}
  onAddToCart={onAddToCart}
+ allowFallback={allowFallback}
  />
  </div>
  );

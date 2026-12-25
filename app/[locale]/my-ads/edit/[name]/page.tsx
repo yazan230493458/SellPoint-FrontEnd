@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, use } from "react";
+import React, { useEffect, useState, use } from "react";
 import Image from "next/image";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useAdStore, Steps, AdFormData } from "@/store/ad.store";
+import { useAdStore, AdFormData } from "@/store/ad.store";
 import { useAlertStore } from "@/store/alert.store";
 import Header from "@/app/[locale]/components/main/Header";
 import Alert from "@/app/[locale]/components/ui/Alert";
@@ -27,6 +27,8 @@ import {
  Trash2,
 } from "lucide-react";
 import Button from "../../../components/ui/Button";
+import { apiRequest, ApiError } from "@/lib/api";
+import { toAdSteps, type ApiAd } from "@/lib/ads";
 
 interface PageProps {
  params: Promise<{ name: string }>;
@@ -38,43 +40,66 @@ export default function EditAdPage({ params }: PageProps) {
  const router = useRouter();
  const t = useTranslations("EditAd");
 
- const ads = useAdStore((state) => state.ads);
+ const setAds = useAdStore((state) => state.setAds);
  const { setTitle, setDescription, onOpen } = useAlertStore();
-
- const currentAd =
- (ads as Steps[]).find(
- (ad) =>
- String(ad.id) === targetIdentifier ||
- ad.username === targetIdentifier ||
- ad.step1?.adName === targetIdentifier,
- ) ?? null;
-
- const [syncedAds, setSyncedAds] = useState<typeof ads | null>(null);
- const [syncedIdentifier, setSyncedIdentifier] = useState<string | null>(null);
  const [formState, setFormState] = useState<AdFormData | null>(null);
  const [targetId, setTargetId] = useState<number | null>(null);
+ const [originalImages, setOriginalImages] = useState<string[]>([]);
+ const [loading, setLoading] = useState(true);
+ const [saving, setSaving] = useState(false);
+ const [notFound, setNotFound] = useState(false);
 
- if (syncedAds !== ads || syncedIdentifier !== targetIdentifier) {
- setSyncedAds(ads);
- setSyncedIdentifier(targetIdentifier);
- if (currentAd) {
- setTargetId(currentAd.id);
+ useEffect(() => {
+ let cancelled = false;
+ const applyAd = (ad: ApiAd) => {
+ const mapped = toAdSteps(ad);
+ setTargetId(mapped.id);
+ setOriginalImages(ad.images);
  setFormState({
- username: currentAd.username || "",
- step1: { ...currentAd.step1 },
- step2: { ...currentAd.step2 },
- step3: { ...currentAd.step3 },
+ username: mapped.username || "",
+ step1: { ...mapped.step1 },
+ step2: { ...mapped.step2 },
+ step3: {
+ ...mapped.step3,
+ preferredContactMethod:
+ mapped.step3.preferredContactMethod === "WHATSAPP"
+ ? "whatsapp"
+ : mapped.step3.preferredContactMethod === "BOTH"
+ ? "both"
+ : mapped.step3.preferredContactMethod === "EMAIL"
+ ? "chat"
+ : "phone",
+ },
  });
- } else {
- setTargetId(null);
- setFormState(null);
+ setNotFound(false);
+ };
+ void (async () => {
+ setLoading(true);
+ try {
+ if (/^\d+$/.test(targetIdentifier)) {
+ const result = await apiRequest<{ ad: ApiAd }>(`/api/ads/${targetIdentifier}`);
+ if (!cancelled) applyAd(result.ad);
+ return;
  }
+ const owned = await apiRequest<{ ads: ApiAd[] }>("/api/get-ads");
+ const match = owned.ads.find(
+ (ad) => ad.adName === targetIdentifier || String(ad.id) === targetIdentifier,
+ );
+ if (!match) {
+ if (!cancelled) setNotFound(true);
+ return;
  }
-
- const notFound =
- syncedAds === ads &&
- syncedIdentifier === targetIdentifier &&
- currentAd == null;
+ if (!cancelled) applyAd(match);
+ } catch {
+ if (!cancelled) setNotFound(true);
+ } finally {
+ if (!cancelled) setLoading(false);
+ }
+ })();
+ return () => {
+ cancelled = true;
+ };
+ }, [targetIdentifier]);
 
  const showAlert = (titleText: string, descriptionText: string) => {
  if (setTitle) setTitle(titleText);
@@ -189,25 +214,93 @@ export default function EditAdPage({ params }: PageProps) {
 
  const handleSubmit = (e: React.FormEvent) => {
  e.preventDefault();
- if (!formState || targetId === null) return;
-
- useAdStore.setState((state) => ({
- ads: state.ads.map((ad) =>
- ad.id === targetId
- ? {
- ...ad,
- username: formState.username,
- step1: formState.step1,
- step2: formState.step2,
- step3: formState.step3,
+ if (!formState || targetId === null || saving) return;
+ if (!formState.step3.acceptTerms) {
+ showAlert(t("updatedTitle"), t("saveFailed"));
+ return;
  }
- : ad,
- ),
- }));
 
+ const preferredContactMethod =
+ formState.step3.preferredContactMethod === "whatsapp"
+ ? "WHATSAPP"
+ : formState.step3.preferredContactMethod === "both"
+ ? "BOTH"
+ : formState.step3.preferredContactMethod === "chat"
+ ? "EMAIL"
+ : "MOBILECALL";
+
+ setSaving(true);
+ void (async () => {
+ try {
+ await apiRequest("/api/edit-ad", {
+ method: "POST",
+ body: {
+ adID: targetId,
+ adName: formState.step1.adName.trim(),
+ mobileNumber: formState.step1.mobileNumber.trim(),
+ selectedCountry: formState.step1.selectedCountry,
+ selectedCity: formState.step1.selectedCity,
+ description: formState.step1.description.trim(),
+ category: formState.step2.category,
+ price: Number(formState.step2.price),
+ showPrice: formState.step2.showPrice,
+ mainImageIndex: formState.step2.mainImageIndex,
+ preferredContactMethod,
+ acceptTerms: true,
+ },
+ });
+
+ const keptImages = formState.step2.images.filter((image) => !image.startsWith("blob:"));
+ for (const image of originalImages) {
+ const stillPresent = keptImages.some((item) => item === image || item.endsWith(image));
+ if (!stillPresent) {
+ await apiRequest(`/api/delete-ad-image/${targetId}`, {
+ method: "DELETE",
+ body: { imageUrl: image },
+ });
+ }
+ }
+
+ const newFiles = await Promise.all(
+ formState.step2.images
+ .filter((image) => image.startsWith("blob:"))
+ .map(async (image, index) => {
+ const response = await fetch(image);
+ const blob = await response.blob();
+ const type = blob.type === "image/png" || blob.type === "image/webp" ? blob.type : "image/jpeg";
+ const extension = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+ return new File([blob], `image-${index}.${extension}`, { type });
+ }),
+ );
+ if (newFiles.length > 0) {
+ const form = new FormData();
+ newFiles.forEach((file) => form.append("images", file));
+ await apiRequest(`/api/upload-ad-images/${targetId}`, { method: "POST", formData: form });
+ }
+
+ const refreshed = await apiRequest<{ ads: ApiAd[] }>("/api/get-ads");
+ setAds(refreshed.ads.map(toAdSteps));
  showAlert(t("updatedTitle"), t("updatedDescription"));
  router.push("/my-ads");
+ } catch (error: unknown) {
+ const message = error instanceof ApiError ? error.message : t("saveFailed");
+ showAlert(t("updatedTitle"), message);
+ } finally {
+ setSaving(false);
+ }
+ })();
  };
+
+ if (loading) {
+ return (
+ <>
+ <Header />
+ <main className="min-h-dvh flex items-center justify-center p-5 pt-28 bg-canvas text-ink">
+ <p className="text-sm font-medium text-subtle">{t("loading")}</p>
+ </main>
+ </>
+ );
+ }
 
  if (notFound) {
  return (
@@ -505,8 +598,9 @@ export default function EditAdPage({ params }: PageProps) {
  onChange={handleStep3Change}
  className="h-10 px-3 border border-line-accent bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
  >
- <option value="phone">{t("phoneCall")}</option>
+ <option value="phone">{t("mobileCall")}</option>
  <option value="whatsapp">{t("whatsApp")}</option>
+ <option value="both">{t("both")}</option>
  <option value="chat">{t("inAppChat")}</option>
  </select>
  </div>
@@ -542,6 +636,7 @@ export default function EditAdPage({ params }: PageProps) {
  </Button>
  <Button
  type="submit"
+ disabled={saving}
  className="inline-flex items-center gap-2 px-6 py-2.5 bg-violet-600 text-white hover:bg-violet-500 shadow-[0_0_18px_rgba(124,58,237,0.28)] font-semibold text-sm transition-all shadow-lg"
  >
  <Save className="w-4 h-4" />

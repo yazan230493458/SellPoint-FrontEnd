@@ -79,7 +79,14 @@ export default function SearchResultPage() {
  return (
  <main className="min-h-dvh">
  {contentType === "store" ? (
+ <>
+ <Header />
+ <div className="mt-30 flex min-h-dvh w-full flex-col items-center px-4 pb-16 sm:px-6 lg:px-8">
+ <div className="w-full max-w-7xl">
  <Store query={`${type}/${name}`} entityName={entityName} />
+ </div>
+ </div>
+ </>
  ) : contentType === "ad" ? (
  <Ad
  query={`${type}/${name}`}

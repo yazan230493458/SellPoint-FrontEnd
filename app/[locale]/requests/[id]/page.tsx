@@ -17,6 +17,7 @@ import { formatPrice } from "@/lib/format-price";
 import { isSafeImageSrc } from "@/lib/safe-href";
 import { useSessionGate } from "@/lib/use-hydrated";
 import { useCatalogLabel } from "@/lib/use-catalog-label";
+import { useUserStore } from "@/store/user.store";
 import type { MarketplaceRequest, RequestOffer } from "@/lib/requests";
 
 const RequestDetailsPage = () => {
@@ -25,6 +26,7 @@ const RequestDetailsPage = () => {
  const params = useParams();
  const id = String(params?.id ?? "");
  const { pending, isAuthenticated } = useSessionGate();
+ const username = useUserStore((state) => state.user?.settings.account.username?.trim() ?? "");
  const [request, setRequest] = useState<MarketplaceRequest | null>(null);
  const [offers, setOffers] = useState<RequestOffer[]>([]);
  const [loading, setLoading] = useState(true);
@@ -155,13 +157,13 @@ const RequestDetailsPage = () => {
  }
  };
 
- const closeRequest = async () => {
+ const closeRequest = async (status: "CLOSED" | "CANCELLED") => {
  setActionError("");
  try {
- await apiRequest(`/api/requests/${id}/close`, { method: "PATCH", body: { status: "CLOSED" } });
+ await apiRequest(`/api/requests/${id}/close`, { method: "PATCH", body: { status } });
  await load();
  } catch {
- setActionError(t("closeFailed"));
+ setActionError(status === "CANCELLED" ? t("cancelFailed") : t("closeFailed"));
  }
  };
 
@@ -326,12 +328,40 @@ const RequestDetailsPage = () => {
  <BaseButton
  type="button"
  className="border border-line px-3 py-2 text-sm"
- onClick={() => void closeRequest()}
+ onClick={() => void closeRequest("CLOSED")}
  >
  {t("close")}
  </BaseButton>
+ <BaseButton
+ type="button"
+ className="border border-line px-3 py-2 text-sm"
+ onClick={() => void closeRequest("CANCELLED")}
+ >
+ {t("cancel")}
+ </BaseButton>
  </div>
  ) : null}
+ {isAuthenticated && username && !request.isOwner && request.owner?.username ? (
+ <BaseLink
+ href={`/my-chat/${encodeURIComponent(username)}?with=${encodeURIComponent(request.owner.username)}`}
+ className="border border-line px-3 py-2 text-center text-sm"
+ >
+ {t("messageOwner")}
+ </BaseLink>
+ ) : null}
+ {request.isOwner && username
+ ? offers
+ .filter((offer) => offer.status === "ACCEPTED" && offer.seller?.username)
+ .map((offer) => (
+ <BaseLink
+ key={offer.id}
+ href={`/my-chat/${encodeURIComponent(username)}?with=${encodeURIComponent(offer.seller?.username ?? "")}`}
+ className="border border-line px-3 py-2 text-center text-sm"
+ >
+ {t("messageSeller")}
+ </BaseLink>
+ ))
+ : null}
  </aside>
  </div>
  )}

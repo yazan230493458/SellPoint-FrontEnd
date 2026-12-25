@@ -33,6 +33,8 @@ import {
  type SearchSortValue,
 } from "@/lib/global-search";
 import { requestHref } from "@/lib/requests";
+import ServiceCard from "../components/freelance/ServiceCard";
+import ProjectCard from "../components/freelance/ProjectCard";
 
 const emptyFilters: Omit<SearchFilterState, "type" | "category"> = {
  country: "",
@@ -235,6 +237,10 @@ const SearchPageContent = () => {
  ? t("noAdsFound")
  : typeFilter === "requests"
  ? t("noRequestsFound")
+ : typeFilter === "services"
+ ? t("noServicesFound")
+ : typeFilter === "projects"
+ ? t("noProjectsFound")
  : t("noResults");
 
  const filterProps = {
@@ -309,7 +315,7 @@ const SearchPageContent = () => {
  const safeImage = isSafeImageSrc(image) ? image : "/placeholder.png";
  const storeCategories =
  store.categories.map(catalogLabel).filter(Boolean).join(", ") || t("general");
- const storeHref = `/search/store/${encodeURIComponent(String(store.username || store.id))}`;
+ const storeHref = `/search/store/${encodeURIComponent(String(store.id))}`;
 
  return createBorder(
  <article
@@ -344,6 +350,14 @@ const SearchPageContent = () => {
  </BaseLink>
  </article>,
  );
+ }
+
+ if (result.kind === "service") {
+ return <ServiceCard key={`service-${result.service.id}`} service={result.service} />;
+ }
+
+ if (result.kind === "project") {
+ return <ProjectCard key={`project-${result.project.id}`} project={result.project} />;
  }
 
  if (result.kind === "request") {

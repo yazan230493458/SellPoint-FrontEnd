@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCatalogLabel } from "@/lib/use-catalog-label";
@@ -42,16 +42,26 @@ const MyStore = () => {
  const isAuthenticated = useUserStore((state) => state.isAuthenticated);
  const sessionReady = useUserStore((state) => state.sessionReady);
  const { setTitle, setDescription, onOpen } = useAlertStore();
+ const [loadedForSession, setLoadedForSession] = useState(false);
+ const storesLoaded = sessionReady && (!isAuthenticated || loadedForSession);
 
  useEffect(() => {
  if (!sessionReady || !isAuthenticated) return;
+ let cancelled = false;
  void apiRequest<{ stores: ApiStore[] }>("/api/stores/mine")
  .then((result) => {
+ if (cancelled) return;
  const store = result.stores[0];
  if (store) addStore(apiStoreToActive(store));
  else deleteCurrentStore();
  })
- .catch(() => undefined);
+ .catch(() => undefined)
+ .finally(() => {
+ if (!cancelled) setLoadedForSession(true);
+ });
+ return () => {
+ cancelled = true;
+ };
  }, [addStore, deleteCurrentStore, isAuthenticated, sessionReady]);
 
  const showAlert = (title: string, description: string) => {
@@ -87,6 +97,7 @@ const MyStore = () => {
  </p>
  </div>
 
+ {storesLoaded && !currentStore ? (
  <BaseLink
  href="/create-store"
  className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 text-white hover:bg-violet-500 shadow-[0_0_18px_rgba(124,58,237,0.28)] font-semibold text-sm transition-all duration-200 ease-in-out shadow-lg shadow-black/5 dark:shadow-black/10 shrink-0"
@@ -94,11 +105,14 @@ const MyStore = () => {
  <Plus className="w-4 h-4 stroke-[3]" />
  <span>{t("createNewStore")}</span>
  </BaseLink>
+ ) : null}
  </div>
 
  <SubStudy classNameForBox="w-full flex justify-start items-center py-2" />
 
- {!currentStore ? (
+ {!storesLoaded ? (
+ <p className="py-16 text-center text-sm text-subtle" aria-busy="true">{t("loading")}</p>
+ ) : !currentStore ? (
  <div className="flex flex-col items-center justify-center p-16 bg-surface text-ink dark:bg-surface dark:text-ink border border-line-accent text-center gap-5 shadow-lg shadow-black/5 dark:shadow-black/10 my-10">
  <div className="p-4 bg-surface text-subtle dark:text-muted-ink">
  <StoreIcon className="w-12 h-12" />
@@ -126,7 +140,7 @@ const MyStore = () => {
  const store = currentStore;
  const storeName =
  store.step1?.storeName || t("untitledStore");
- const storeIdentifier = store.username || store.id;
+ const storeIdentifier = String(store.id);
  const storeEditorHref = storePageHref(
  store.step1?.storeName?.trim() || storeName,
  );

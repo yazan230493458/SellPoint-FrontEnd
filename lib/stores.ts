@@ -18,6 +18,9 @@ export type ApiStore = {
  preferredContactMethod: string | null;
  paymentMethods: string[];
  acceptTerms: boolean;
+ isActive?: boolean;
+ inventoryEnabled?: boolean;
+ ordersEnabled?: boolean;
  sections: ActiveStore["sections"];
  createdAt?: string;
  updatedAt?: string;
@@ -69,6 +72,7 @@ export const storefrontHref = (storeName: string) =>
 export const apiStoreToActive = (store: ApiStore): ActiveStore => ({
  id: store.id,
  username: store.username,
+ isActive: store.isActive !== false,
  step1: {
  storeName: typeof store.storeName === "string" ? store.storeName.trim() : "",
  mobileNumber: store.mobileNumber,

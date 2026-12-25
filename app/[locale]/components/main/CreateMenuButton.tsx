@@ -25,7 +25,11 @@ const CreateMenuButton = ({ variant = "bottom" }: CreateMenuButtonProps) => {
  const createRootRef = useRef<HTMLDivElement | null>(null);
  const createMenuId = useId();
  const createActive =
- pathname === "/create-ad" || pathname === "/create-store" || pathname === "/requests/create";
+ pathname === "/create-ad" ||
+ pathname === "/create-store" ||
+ pathname === "/requests/create" ||
+ pathname === "/freelance/services/new" ||
+ pathname === "/freelance/projects/new";
  const isHeader = variant === "header";
 
  useEffect(() => {
@@ -64,7 +68,7 @@ const CreateMenuButton = ({ variant = "bottom" }: CreateMenuButtonProps) => {
  role="menu"
  aria-label={t("create")}
  className={cn(
- "absolute z-30 w-44 overflow-hidden border border-line bg-surface py-1 shadow-xl dark:border-line dark:bg-surface",
+ "absolute z-30 w-52 overflow-hidden border border-line bg-surface py-1 shadow-xl dark:border-line dark:bg-surface",
  isHeader
  ? "top-[calc(100%+0.5rem)] end-0"
  : "bottom-[calc(100%+0.5rem)] left-1/2 -translate-x-1/2",
@@ -85,6 +89,22 @@ const CreateMenuButton = ({ variant = "bottom" }: CreateMenuButtonProps) => {
  onClick={() => setCreatePath(null)}
  >
  {t("createRequest")}
+ </BaseLink>
+ <BaseLink
+ href="/freelance/services/new"
+ role="menuitem"
+ className="flex w-full items-center px-4 py-2.5 text-sm text-ink-secondary hover:bg-surface dark:text-ink dark:hover:bg-raised"
+ onClick={() => setCreatePath(null)}
+ >
+ {t("createService")}
+ </BaseLink>
+ <BaseLink
+ href="/freelance/projects/new"
+ role="menuitem"
+ className="flex w-full items-center px-4 py-2.5 text-sm text-ink-secondary hover:bg-surface dark:text-ink dark:hover:bg-raised"
+ onClick={() => setCreatePath(null)}
+ >
+ {t("publishProject")}
  </BaseLink>
  {features.stores ? (
  <BaseLink

@@ -453,12 +453,14 @@ const Ad: React.FC<AdProps> = ({ entityName, onCommentAdded }) => {
  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
  />
 
- <div className="absolute top-4 left-4 flex items-center gap-2">
+ {featuredActive ? (
+ <div className="absolute top-4 start-4 flex items-center gap-2">
  <span className="px-3.5 py-1.5 bg-black/60 backdrop-blur-md text-white text-xs font-semibold border border-line flex items-center gap-1.5 shadow-lg">
  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
  <span>{t("featured")}</span>
  </span>
  </div>
+ ) : null}
 
  <div className="absolute top-4 end-4 flex items-center gap-2">
  <Button
@@ -771,19 +773,19 @@ const Ad: React.FC<AdProps> = ({ entityName, onCommentAdded }) => {
  {isAuthenticated ? (
  <div className="flex flex-wrap gap-2">
  {String(user?.id) === String(comment.userId) ? (
- <button type="button" onClick={() => { setEditingId(comment.id); setEditText(comment.text); }} className="inline-flex items-center gap-1 text-xs font-medium text-subtle">
+ <Button type="button" onClick={() => { setEditingId(comment.id); setEditText(comment.text); }} className="inline-flex items-center gap-1 bg-transparent text-xs font-medium text-subtle">
  <Pencil className="size-3.5" />{t("editComment")}
- </button>
+ </Button>
  ) : null}
  {String(user?.id) === String(comment.userId) || user?.role === "ADMIN" || user?.role === "OWNER" ? (
- <button type="button" onClick={() => deleteComment(comment.id)} className="inline-flex items-center gap-1 text-xs font-medium text-subtle">
+ <Button type="button" onClick={() => deleteComment(comment.id)} className="inline-flex items-center gap-1 bg-transparent text-xs font-medium text-subtle">
  <Trash2 className="size-3.5" />{t("deleteComment")}
- </button>
+ </Button>
  ) : null}
  {String(user?.id) !== String(comment.userId) ? (
- <button type="button" onClick={() => setReportTarget({ type: "COMMENT", id: comment.id })} className="inline-flex items-center gap-1 text-xs font-medium text-subtle">
+ <Button type="button" onClick={() => setReportTarget({ type: "COMMENT", id: comment.id })} className="inline-flex items-center gap-1 bg-transparent text-xs font-medium text-subtle">
  <Flag className="size-3.5" />{t("reportComment")}
- </button>
+ </Button>
  ) : null}
  </div>
  ) : null}

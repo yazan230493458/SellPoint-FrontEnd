@@ -16,10 +16,11 @@ import Button from "./Button";
 import BaseButton from "./BaseButton";
 import BaseLink from "./BaseLink";
 import AccountSwitcher from "./AccountSwitcher";
+import AccountMenuGroups from "./AccountMenuGroups";
 import {
  actionButtons,
  authButtons,
- getProfileMenuItems,
+ getAccountMenu,
 } from "./Navbar";
 import CategoriesMenu from "./CategoriesMenu";
 import HeaderSearch from "../main/HeaderSearch";
@@ -87,7 +88,7 @@ const MobileNav = () => {
  };
  }, [open]);
 
- const profileMenuItems = getProfileMenuItems(username, user?.role);
+ const accountMenu = getAccountMenu(username, user?.role);
 
  const panel = (
  <div
@@ -226,6 +227,24 @@ const MobileNav = () => {
  {t("browseRequests")}
  </BaseLink>
 
+ <BaseLink
+ href="/freelance/services"
+ aria-current={pathname.startsWith("/freelance/services") ? "page" : undefined}
+ className={cnLink(pathname.startsWith("/freelance/services"))}
+ onClick={close}
+ >
+ {t("freelanceServices")}
+ </BaseLink>
+
+ <BaseLink
+ href="/freelance/projects"
+ aria-current={pathname.startsWith("/freelance/projects") ? "page" : undefined}
+ className={cnLink(pathname.startsWith("/freelance/projects"))}
+ onClick={close}
+ >
+ {t("freelanceProjects")}
+ </BaseLink>
+
  <Section
  title={t("Categories")}
  expanded={section === "categories"}
@@ -288,29 +307,13 @@ const MobileNav = () => {
  {showAccount ? (
  <div className="mt-1 flex flex-col gap-1 border-t border-line pt-2 dark:border-line">
  <AccountSwitcher compact onCloseParent={close} />
- {profileMenuItems
- .filter((item) => item.titleKey !== "Dashboard")
- .map((item) => {
- if (item.href === "/my-stores" && !features.stores) {
- return null;
- }
-
- const Icon = item.icon;
- return (
- <BaseLink
- key={item.titleKey}
- href={item.href}
- className={`${item.titleKey === "premium" ? "flex min-h-11 items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors duration-200 border border-violet-400/30 bg-violet-600/20 text-accent-fg hover:bg-violet-600/30" : linkClass}`}
- onClick={close}
- >
- <Icon
- className={`${item.titleKey === "premium" ? "text-accent-fg" : "text-subtle dark:text-muted-ink"} size-4 shrink-0`}
- aria-hidden
+ <AccountMenuGroups
+ groups={accountMenu.groups}
+ trailing={accountMenu.trailing.filter((item) => item.titleKey !== "Dashboard")}
+ label={(key) => t(key)}
+ onNavigate={close}
+ compact
  />
- {t(item.titleKey)}
- </BaseLink>
- );
- })}
  <BaseButton
  type="button"
  variant="default"

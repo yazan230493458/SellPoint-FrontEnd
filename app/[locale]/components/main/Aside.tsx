@@ -6,21 +6,19 @@ import {
   UserRound,
   House,
   Component,
-  Settings,
   Store,
   ListOrdered,
   LayoutDashboard,
-  MessageCircle,
-  Bell,
   Gem,
   Mail,
   ShoppingBag,
+  Briefcase,
+  FolderKanban,
+  ChevronDown,
 } from "lucide-react";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import BaseLink from "@/app/[locale]/components/ui/BaseLink";
-import Button from "../ui/Button";
-import CategoriesSidePanel from "@/app/[locale]/components/ui/CategoriesSidePanel";
 import { useTranslations } from "next-intl";
 import { useUserStore } from "@/store/user.store";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -28,6 +26,20 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { features } from "@/app/[locale]/features";
 import { createBorder } from "@/lib/border";
 import { circle } from "@/lib/circle";
+import {
+  buildAccountMenu,
+  isAccountHrefActive,
+} from "@/lib/account-menu";
+import CategoriesSidePanel from "@/app/[locale]/components/ui/CategoriesSidePanel";
+
+type AsideGroupId = "marketplace" | "freelance" | "account";
+
+type AsideLink = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  active: boolean;
+};
 
 const Aside = () => {
   const t = useTranslations("HomePage.aside");
@@ -39,67 +51,219 @@ const Aside = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchType = searchParams.get("type");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<AsideGroupId | null>(null);
   const username = user?.settings.account.username?.trim() ?? "";
   const personalHref = (section: "my-chat" | "my-notifications") => {
     if (!hydrated || !isAuthenticated) return "/log-in";
     if (!username) return "/settings/account";
     return `/${section}/${encodeURIComponent(username)}`;
   };
-  const chatHref = personalHref("my-chat");
-  const notificationsHref = personalHref("my-notifications");
-  const settingsHref = "/settings";
-  const showProfile = hydrated && isAuthenticated;
+  const showAccountLinks = hydrated && isAuthenticated;
+  const accountMenu = buildAccountMenu({
+    profileHref: "/settings/account",
+    chatHref: personalHref("my-chat"),
+    notificationsHref: personalHref("my-notifications"),
+    storesEnabled: features.stores,
+    role: user?.role,
+  });
 
-  const profileMenuItems = [
+  const adsActive =
+    pathname.startsWith("/search/ad") ||
+    (pathname === "/search" && searchType === "ads");
+  const storesActive =
+    pathname.startsWith("/search/store") ||
+    (pathname === "/search" && searchType === "stores");
+  const requestsActive = pathname.startsWith("/requests");
+  const freelanceServicesActive = pathname.startsWith("/freelance/services");
+  const freelanceProjectsActive = pathname.startsWith("/freelance/projects");
+  const premiumActive = pathname.startsWith("/plans");
+  const contactActive = pathname.startsWith("/contact");
+
+  const accountLinks: AsideLink[] = showAccountLinks
+    ? [
+        ...accountMenu.groups.flatMap((group) =>
+          group.items.map((item) => ({
+            href: item.href,
+            label: item.titleKey,
+            icon: item.icon,
+            active: isAccountHrefActive(pathname, item.href),
+          })),
+        ),
+        ...accountMenu.trailing.map((item) => ({
+          href: item.href,
+          label: item.titleKey === "Dashboard" ? "dashboard" : item.titleKey,
+          icon: item.icon,
+          active: isAccountHrefActive(pathname, item.href),
+        })),
+      ]
+    : [];
+
+  const marketplaceLinks: AsideLink[] = [
     {
-      id: "profile",
-      label: "profile",
-      href: "/settings/account",
-      icon: UserRound,
+      href: "/search?type=ads",
+      label: "classifiedAds",
+      icon: ShoppingBag,
+      active: adsActive,
     },
-    ...(features.stores
-      ? [{ id: "stores", label: "myStores", href: "/my-stores", icon: Store }]
-      : []),
-    { id: "ads", label: "myAds", href: "/my-ads", icon: ListOrdered },
- { id: "requests", label: "myRequests", href: "/my-requests", icon: ListOrdered },
- { id: "requestOffers", label: "myRequestOffers", href: "/my-request-offers", icon: ListOrdered },
-    { id: "chat", label: "myChat", href: chatHref, icon: MessageCircle },
     {
-      id: "notifications",
-      label: "myNotifications",
-      href: notificationsHref,
-      icon: Bell,
+      href: "/search?type=stores",
+      label: "stores",
+      icon: Store,
+      active: storesActive,
     },
-    { id: "settings", label: "settings", href: settingsHref, icon: Settings },
+    {
+      href: "/requests",
+      label: "browseRequests",
+      icon: ListOrdered,
+      active: requestsActive,
+    },
   ];
-
-  const navLinks = [
-    { id: 1, label: "Home", href: "/", icon: House },
- { id: 2, label: "Categories", href: "/search", icon: Component },
- { id: 6, label: "classifiedAds", href: "/search?type=ads", icon: ShoppingBag },
- { id: 7, label: "stores", href: "/search?type=stores", icon: Store },
- { id: 5, label: "browseRequests", href: "/requests", icon: ListOrdered },
- { id: 3, label: "Contact Us", href: "/contact", icon: Mail },
-    ...(isAllowed
+  const freelanceLinks: AsideLink[] = [
+    {
+      href: "/freelance/services",
+      label: "freelanceServices",
+      icon: Briefcase,
+      active: freelanceServicesActive,
+    },
+    {
+      href: "/freelance/projects",
+      label: "freelanceProjects",
+      icon: FolderKanban,
+      active: freelanceProjectsActive,
+    },
+  ];
+  const membershipLinks: AsideLink[] = [
+    ...accountLinks,
+    {
+      href: "/plans",
+      label: "premium",
+      icon: Gem,
+      active: premiumActive,
+    },
+    {
+      href: "/contact",
+      label: "Contact Us",
+      icon: Mail,
+      active: contactActive,
+    },
+    ...(isAllowed && !showAccountLinks
       ? [
           {
-            id: 4,
-            label: "dashboard",
             href: "/dashboard",
+            label: "dashboard",
             icon: LayoutDashboard,
+            active: pathname.startsWith("/dashboard"),
           },
         ]
       : []),
   ];
+
+  const itemClassName = (active: boolean) =>
+    `flex h-12 w-full items-center text-ink-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 md:h-15 ${
+      active ? "bg-violet-600 text-white" : "hover:bg-violet-500/15 hover:text-ink"
+    }`;
+
+  const labelClassName = `${
+    isOpen ? "max-w-[calc(100%-60px)] w-full opacity-100" : "w-0 opacity-0"
+  } h-full overflow-hidden flex justify-center items-center whitespace-nowrap transition-all duration-300`;
+
+  const toggleGroup = (group: AsideGroupId) => {
+    openAside();
+    setIsCategoriesOpen(false);
+    setOpenGroup((current) => (current === group ? null : group));
+  };
+
+  const renderGroup = ({
+    id,
+    label,
+    icon: Icon,
+    links,
+    active,
+  }: {
+    id: AsideGroupId;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    links: AsideLink[];
+    active: boolean;
+  }) => {
+    const open = openGroup === id && isOpen;
+    const panelId = `aside-group-${id}`;
+    return (
+      <div>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={label}
+          onClick={() => toggleGroup(id)}
+          className={itemClassName(active || open)}
+        >
+          <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
+            <Icon className="size-5" />
+          </div>
+          <div
+            className={`${
+              isOpen ? "w-full opacity-100" : "w-0 opacity-0"
+            } flex h-full items-center justify-between gap-2 overflow-hidden whitespace-nowrap pe-3 transition-all duration-300`}
+          >
+            <span className="truncate text-sm">{label}</span>
+            <ChevronDown
+              className={`size-4 shrink-0 transition-transform duration-200 ${
+                open ? "rotate-180" : ""
+              }`}
+              aria-hidden
+            />
+          </div>
+        </button>
+        <div
+          id={panelId}
+          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden" inert={!open} aria-hidden={!open}>
+            <div className="flex flex-col gap-0.5 px-1 pb-1">
+              {links.map((item) => {
+                const ItemIcon = item.icon;
+                return (
+                  <BaseLink
+                    key={`${item.href}-${item.label}`}
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    className={`flex min-h-10 items-center gap-2 px-3 text-sm transition-colors ${
+                      item.active
+                        ? "bg-violet-600 text-white"
+                        : "text-ink hover:bg-violet-500/15"
+                    }`}
+                    onClick={(event) => {
+                      if (
+                        item.href === "/settings" &&
+                        window.matchMedia("(min-width: 1024px)").matches
+                      ) {
+                        event.preventDefault();
+                        router.push("/settings/general");
+                      }
+                    }}
+                  >
+                    <ItemIcon className="size-4 shrink-0" aria-hidden />
+                    <span className="truncate">{t(item.label)}</span>
+                  </BaseLink>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return createBorder(
     <aside
       onMouseEnter={openAside}
       onMouseLeave={() => {
         closeAside();
-        setIsDropdownOpen(false);
+        setOpenGroup(null);
       }}
       className={`${
         isOpen ? "md:w-64" : "md:w-20"
@@ -116,143 +280,58 @@ const Aside = () => {
           />
         </div>
         <div className="flex flex-col gap-2">
-          {navLinks.map((item) => {
-            const Icon = item.icon;
-            const isCategories = item.label === "Categories";
-            const active = isCategories
-              ? isCategoriesOpen
-              : item.label === "Home"
-                ? pathname === "/"
-                : item.label === "classifiedAds"
-                  ? pathname.startsWith("/search/ad") ||
-                    (pathname === "/search" && searchType === "ads")
-                  : item.label === "stores"
-                    ? pathname.startsWith("/search/store") ||
-                      (pathname === "/search" && searchType === "stores")
-                    : item.label === "browseRequests"
-                      ? pathname.startsWith("/requests")
-                      : item.label === "Contact Us"
-                        ? pathname.startsWith("/contact")
-                        : item.label === "dashboard"
-                          ? pathname.startsWith("/dashboard")
-                          : false;
-            const itemClassName = `flex h-12 w-full items-center text-ink-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 md:h-15 ${
-              active ? "bg-violet-600 text-white" : "hover:bg-violet-500/15 hover:text-ink"
-            }`;
-            const labelClassName = `${
-              isOpen
-                ? "max-w-[calc(100%-60px)] w-full opacity-100"
-                : "w-0 opacity-0"
-            } h-full overflow-hidden flex justify-center items-center whitespace-nowrap transition-all duration-300`;
-
-            if (isCategories) {
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-expanded={isCategoriesOpen}
-                  aria-controls="aside-categories-panel"
-                  aria-label={t("Categories")}
-                  onClick={() => {
-                    setIsCategoriesOpen((prev) => !prev);
-                    setIsDropdownOpen(false);
-                  }}
-                  className={itemClassName}
-                >
-                  <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
-                    <Icon className="size-5" />
-                  </div>
-                  <div className={labelClassName}>{t(item.label)}</div>
-                </button>
-              );
-            }
-
-            return (
-              <BaseLink
-                key={item.id}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={itemClassName}
-              >
-                <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
-                  <Icon className="size-5" />
-                </div>
-                <div className={labelClassName}>{t(item.label)}</div>
-              </BaseLink>
-            );
+          <BaseLink
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={itemClassName(pathname === "/")}
+          >
+            <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
+              <House className="size-5" />
+            </div>
+            <div className={labelClassName}>{t("Home")}</div>
+          </BaseLink>
+          <button
+            type="button"
+            aria-expanded={isCategoriesOpen}
+            aria-controls="aside-categories-panel"
+            aria-label={t("Categories")}
+            onClick={() => {
+              setIsCategoriesOpen((prev) => !prev);
+              setOpenGroup(null);
+            }}
+            className={itemClassName(isCategoriesOpen)}
+          >
+            <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
+              <Component className="size-5" />
+            </div>
+            <div className={labelClassName}>{t("Categories")}</div>
+          </button>
+          {renderGroup({
+            id: "marketplace",
+            label: t("marketplace"),
+            icon: ShoppingBag,
+            links: marketplaceLinks,
+            active: adsActive || storesActive || requestsActive,
+          })}
+          {renderGroup({
+            id: "freelance",
+            label: t("freelance"),
+            icon: Briefcase,
+            links: freelanceLinks,
+            active: freelanceServicesActive || freelanceProjectsActive,
+          })}
+          {renderGroup({
+            id: "account",
+            label: t("accountMembership"),
+            icon: UserRound,
+            links: membershipLinks,
+            active:
+              premiumActive ||
+              contactActive ||
+              accountLinks.some((item) => item.active) ||
+              (isAllowed && pathname.startsWith("/dashboard")),
           })}
         </div>
-      </div>
-
-      <div className="relative z-10 flex w-full flex-col gap-2">
-        {showProfile ? (
-          <>
-            {isDropdownOpen && isOpen && (
-              <div className="absolute inset-s-[calc(100%+1rem)] -bottom-5 z-50 mb-2 flex w-70 flex-col gap-1 border border-line-accent bg-canvas p-1.5 shadow-[0_16px_32px_rgba(0,0,0,0.4)]">
-                {profileMenuItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <BaseLink
-                      key={item.id}
-                      href={item.href}
-                      onClick={(event) => {
-                        setIsDropdownOpen(false);
-                        if (
-                          item.id === "settings" &&
-                          window.matchMedia("(min-width: 1024px)").matches
-                        ) {
-                          event.preventDefault();
-                          router.push("/settings/general");
-                        }
-                      }}
-                      className="flex h-10 items-center gap-3 px-2.5 text-ink-secondary transition-colors hover:bg-violet-500/10 hover:text-ink"
-                    >
-                      <Icon className="size-4 text-accent-fg" />
-                      <span className="text-xs font-medium truncate">
-                        {t(item.label)}
-                      </span>
-                    </BaseLink>
-                  );
-                })}
-              </div>
-            )}
-            <Button
-              type="button"
-              onClick={() => setIsDropdownOpen((prev) => !prev)}
-              aria-expanded={isDropdownOpen}
-              className="flex h-12 w-full items-center px-0 py-0 text-ink-secondary transition-colors hover:bg-violet-500/15 hover:text-ink md:h-15"
-            >
-              <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
-                <UserRound className="size-5" />
-              </div>
-              <div
-                className={`${
-                  isOpen ? "w-full opacity-100" : "w-0 opacity-0"
-                } overflow-hidden flex justify-center items-center whitespace-nowrap transition-all duration-300 gap-5`}
-              >
-                <span className="text-sm font-medium">{t("profile")}</span>
-              </div>
-            </Button>
-          </>
-        ) : null}
-        <BaseLink
-          href="/plans"
-          aria-label={t("premium")}
-          className="flex h-12 w-full overflow-hidden border border-violet-400/30 bg-violet-600/20 p-0 text-accent-fg transition-colors hover:bg-violet-600/30 md:h-15"
-        >
-          <div className="flex size-11 min-w-11 items-center justify-center md:size-15 md:min-w-15">
-            <Gem className="size-5 text-accent-fg" aria-hidden />
-          </div>
-          <span
-            className={`${
-              isOpen
-                ? "max-w-[calc(100%-60px)] w-full opacity-100"
-                : "w-0 opacity-0"
-            } h-full flex items-center justify-center overflow-hidden text-sm font-semibold whitespace-nowrap transition-all duration-300`}
-          >
-            {t("premium")}
-          </span>
-        </BaseLink>
       </div>
 
       <CategoriesSidePanel

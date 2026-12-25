@@ -1,7 +1,13 @@
 import { localeCodes } from "@/i18n/locales";
 
 const RETURN_KEY = "sellpoint-auth-return";
-const CREATE_PATHS = new Set(["/create-ad", "/create-store", "/requests/create"]);
+const CREATE_PATHS = new Set([
+ "/create-ad",
+ "/create-store",
+ "/requests/create",
+ "/freelance/services/new",
+ "/freelance/projects/new",
+]);
 
 const localeSet = new Set<string>(localeCodes);
 

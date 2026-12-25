@@ -14,6 +14,7 @@ import BaseButton from "../../components/ui/BaseButton";
 import { clearAllStores } from "@/store/clear-stores";
 import { apiRequest, ApiError } from "@/lib/api";
 import { useUserStore, defaultGeneralSettings } from "@/store/user.store";
+import { useBackgroundStore, type HomeBackground } from "@/store/background.store";
 import { useSessionGate, useHydrated } from "@/lib/use-hydrated";
 import handleShowAlert from "../../Functions/handleShowAlert";
 import { Save, Palette, Sliders, Cpu, UserX } from "lucide-react";
@@ -35,6 +36,8 @@ const GeneralPage = () => {
  const { resolvedTheme, setTheme } = useTheme();
 
  const { user, updateGeneralSettings } = useUserStore();
+ const background = useBackgroundStore((state) => state.background);
+ const setBackground = useBackgroundStore((state) => state.setBackground);
  const { pending, isAuthenticated } = useSessionGate();
  const hydrated = useHydrated();
 
@@ -365,6 +368,32 @@ const GeneralPage = () => {
  },
  }}
  />
+ <div className="flex flex-col gap-2">
+ <div>
+ <p className="text-sm font-semibold text-ink">{t("backgroundTitle")}</p>
+ <p className="text-xs text-subtle">{t("backgroundDescription")}</p>
+ </div>
+ <div className="flex flex-wrap gap-2" role="group" aria-label={t("backgroundTitle")}>
+ {([
+ ["prism", t("backgroundPrism")],
+ ["pillar", t("backgroundPillar")],
+ ] as Array<[HomeBackground, string]>).map(([value, label]) => (
+ <BaseButton
+ key={value}
+ type="button"
+ aria-pressed={hydrated ? background === value : value === "prism"}
+ className={`border px-3 py-2 text-sm ${
+ (hydrated ? background === value : value === "prism")
+ ? "border-violet-400 bg-violet-600 text-white"
+ : "border-line text-ink"
+ }`}
+ onClick={() => setBackground(value)}
+ >
+ {label}
+ </BaseButton>
+ ))}
+ </div>
+ </div>
  </div>
 
  <div className="h-px w-full bg-gradient-to-r from-transparent via-line dark:via-raised to-transparent my-2" />

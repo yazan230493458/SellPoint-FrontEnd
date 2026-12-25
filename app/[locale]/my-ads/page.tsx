@@ -26,6 +26,8 @@ import {
  DollarSign,
 } from "lucide-react";
 import Button from "../components/ui/Button";
+import { redirect } from "next/navigation";
+import { useSessionGate } from "@/lib/use-hydrated";
 
 const MyAds = () => {
  const t = useTranslations("MyAds");
@@ -35,6 +37,7 @@ const MyAds = () => {
  const removeAd = useAdStore((state) => state.removeAd);
  const isAuthenticated = useUserStore((state) => state.isAuthenticated);
  const sessionReady = useUserStore((state) => state.sessionReady);
+ const { pending, isAuthenticated: sessionAuthenticated } = useSessionGate();
  const { setTitle, setDescription, onOpen } = useAlertStore();
  const [boostUsage, setBoostUsage] = useState<{ remaining: number; limit: number } | null>(null);
  const [analytics, setAnalytics] = useState<{
@@ -76,6 +79,21 @@ const MyAds = () => {
  .catch(() => undefined);
  }, [isAuthenticated, sessionReady, setAds]);
 
+ const handleToggleAd = (id: number, isActive: boolean, name: string) => {
+ void apiRequest(`/api/ads/${id}/status`, { method: "PATCH", body: { isActive: !isActive } })
+ .then(() => {
+ setAds((rawAds as Steps[]).map((ad) => (ad.id === id ? { ...ad, isActive: !isActive } : ad)));
+ showAlert(
+ !isActive ? t("activatedTitle") : t("deactivatedTitle"),
+ t(!isActive ? "activatedDescription" : "deactivatedDescription", { name }),
+ );
+ })
+ .catch((error: unknown) => {
+ const message = error instanceof ApiError ? error.message : t("statusFailed");
+ showAlert(t("statusFailed"), message);
+ });
+ };
+
  const handleDeleteAd = (
  e: React.MouseEvent<HTMLButtonElement>,
  id: number,
@@ -90,6 +108,17 @@ const MyAds = () => {
  })
  .catch(() => undefined);
  };
+
+ if (pending) {
+ return (
+ <div className="flex min-h-dvh items-center justify-center bg-canvas" aria-busy="true">
+ <div className="h-10 w-40 animate-pulse border border-line-accent bg-surface motion-reduce:animate-none" />
+ </div>
+ );
+ }
+ if (sessionReady && !sessionAuthenticated) {
+ redirect("/log-in");
+ }
 
  return (
  <>
@@ -180,7 +209,8 @@ const MyAds = () => {
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
  {myAds.map((ad) => {
  const adName = ad.step1?.adName || t("untitledAd");
- const adIdentifier = ad.username || ad.id;
+ const adIdentifier = String(ad.id);
+ const isActive = ad.isActive !== false;
  const adDescription = ad.step1?.description || "";
  const adImages = ad.step2?.images || [];
  const mainImage =
@@ -205,7 +235,7 @@ const MyAds = () => {
  >
  <div className="absolute top-7 end-7 z-10 flex items-center gap-1.5 bg-raised/80 px-3 py-1 text-xs font-semibold text-ink shadow-md backdrop-blur-md">
  <ShoppingBag className="w-3.5 h-3.5" />
- <span>{t("adBadge")}</span>
+ <span>{isActive ? t("statusActive") : t("statusInactive")}</span>
  </div>
 
  <div className="relative aspect-video w-full bg-surface overflow-hidden mb-4 border border-line-accent">
@@ -280,12 +310,20 @@ const MyAds = () => {
  </BaseLink>
 
  <BaseLink
- href={`/my-ads/edit/${encodeURIComponent(adName)}`}
+ href={`/my-ads/edit/${ad.id}`}
  className="flex items-center justify-center gap-1.5 h-10 px-4 bg-surface text-ink hover:bg-raised dark:bg-raised dark:text-ink dark:hover:bg-raised font-semibold text-xs transition-colors duration-200"
  >
  <Edit className="w-3.5 h-3.5" />
  <span>{t("edit")}</span>
  </BaseLink>
+
+ <Button
+ type="button"
+ onClick={() => handleToggleAd(ad.id, isActive, adName)}
+ className="flex items-center justify-center gap-1.5 h-10 px-4 bg-surface text-ink hover:bg-raised font-semibold text-xs col-span-2"
+ >
+ {isActive ? t("deactivateAd") : t("activateAd")}
+ </Button>
 
  {boostUsage && boostUsage.limit > 0 ? (
  <Button

@@ -149,9 +149,21 @@ const StoreProductsPage = () => {
  <BaseLink href={storeDashboardHref(storeName, `products/${product.id}`)} className="text-accent-fg hover:text-accent-fg">
  {t("edit")}
  </BaseLink>
- <button type="button" className="text-danger-fg" onClick={() => remove(product.id)}>
+ <Button
+ type="button"
+ className="text-ink"
+ onClick={() => {
+ void apiRequest(`/api/products/${product.id}`, {
+ method: "PATCH",
+ body: { isActive: !product.isActive },
+ }).then(() => reload());
+ }}
+ >
+ {product.isActive ? t("hideProduct") : t("showProduct")}
+ </Button>
+ <Button type="button" className="text-danger-fg" onClick={() => remove(product.id)}>
  {t("delete")}
- </button>
+ </Button>
  </div>
  </td>
  </tr>

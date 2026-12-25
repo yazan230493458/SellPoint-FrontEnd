@@ -170,18 +170,22 @@ export default function EditStorePage({ params }: PageProps) {
  const file = e.target.files?.[0];
  if (!file) return;
 
- const imageUrl = URL.createObjectURL(file);
+ const reader = new FileReader();
+ reader.onload = () => {
+ if (typeof reader.result !== "string") return;
  setFormState((prev) => {
  if (!prev) return prev;
  return {
  ...prev,
  step2: {
  ...prev.step2,
- image: imageUrl,
+ image: reader.result as string,
  mainImageIndex: 0,
  },
  };
  });
+ };
+ reader.readAsDataURL(file);
  };
 
  const handleImageRemove = () => {

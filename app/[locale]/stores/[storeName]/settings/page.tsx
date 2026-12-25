@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import Button from "../../../components/ui/Button";
@@ -28,11 +28,13 @@ const StoreSettingsPage = () => {
  const [supportEmail, setSupportEmail] = useState("");
  const [websiteUrl, setWebsiteUrl] = useState("");
  const [image, setImage] = useState("");
+ const [isActive, setIsActive] = useState(true);
  const [error, setError] = useState("");
  const [saved, setSaved] = useState(false);
 
- useEffect(() => {
- if (!currentStore) return;
+ const [syncedStoreId, setSyncedStoreId] = useState<number | null>(null);
+ if (currentStore && syncedStoreId !== currentStore.id) {
+ setSyncedStoreId(currentStore.id);
  setStoreName(currentStore.step1?.storeName ?? "");
  setDescription(currentStore.step1?.description ?? "");
  setSelectedCountry(currentStore.step1?.selectedCountry ?? "");
@@ -41,7 +43,8 @@ const StoreSettingsPage = () => {
  setSupportEmail(currentStore.step2?.supportEmail ?? "");
  setWebsiteUrl(currentStore.step2?.websiteUrl ?? "");
  setImage(currentStore.step2?.image ?? "");
- }, [currentStore]);
+ setIsActive(currentStore.isActive !== false);
+ }
 
  if (!currentStore) return <StoreLoading label={t("loading")} />;
 
@@ -59,6 +62,7 @@ const StoreSettingsPage = () => {
  supportEmail: supportEmail.trim(),
  websiteUrl: websiteUrl.trim(),
  image,
+ isActive,
  },
  })
  .then((result) => {
@@ -77,7 +81,33 @@ const StoreSettingsPage = () => {
  return (
  <>
  <StoreDashHeader title={t("settingsTitle")} description={t("settingsDescription")} />
- <StoreNotice title={t("visibilityTitle")} description={t("visibilityUnavailable")} />
+ <div className="flex flex-wrap items-center justify-between gap-3 border border-line-accent bg-canvas p-5">
+ <div>
+ <p className="text-sm font-semibold text-ink">{t("visibilityTitle")}</p>
+ <p className="text-xs text-subtle">{isActive ? t("visibilityPublic") : t("visibilityHidden")}</p>
+ </div>
+ <Button
+ type="button"
+ className={storeButtonClass}
+ onClick={() => {
+ setError("");
+ void apiRequest<{ store: ApiStore }>(`/api/stores/${currentStore.id}`, {
+ method: "PATCH",
+ body: { isActive: !isActive },
+ })
+ .then((result) => {
+ setCurrentStore(apiStoreToActive(result.store));
+ setIsActive(result.store.isActive !== false);
+ setSaved(true);
+ })
+ .catch((reason: unknown) => {
+ setError(reason instanceof ApiError ? reason.message : t("saveError"));
+ });
+ }}
+ >
+ {isActive ? t("hideStore") : t("showStore")}
+ </Button>
+ </div>
  {error ? <StoreNotice title={t("saveError")} description={error} /> : null}
  {saved ? <StoreNotice title={t("savedTitle")} description={t("savedDescription")} /> : null}
  <form

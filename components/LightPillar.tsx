@@ -286,12 +286,8 @@ const LightPillar: React.FC<LightPillarProps> = ({
  }
  `;
  const waveAngle = 0.4;
- const waveSinValues = new Float32Array(4);
- const waveCosValues = new Float32Array(4);
- for (let i = 0; i < 4; i++) {
- waveSinValues[i] = Math.sin(waveAngle);
- waveCosValues[i] = Math.cos(waveAngle);
- }
+ const waveSin = Math.sin(waveAngle);
+ const waveCos = Math.cos(waveAngle);
  const pillarRotRad = (pillarRotation * Math.PI) / 180.0;
  const pillarRotCos = Math.cos(pillarRotRad);
  const pillarRotSin = Math.sin(pillarRotRad);
@@ -316,8 +312,8 @@ const LightPillar: React.FC<LightPillarProps> = ({
  uRotSin: { value: 0.0 },
  uPillarRotCos: { value: pillarRotCos },
  uPillarRotSin: { value: pillarRotSin },
- uWaveSin: { value: waveSinValues },
- uWaveCos: { value: waveCosValues },
+ uWaveSin: { value: waveSin },
+ uWaveCos: { value: waveCos },
  uLightMode: { value: lightMode ? 1 : 0 },
  },
  transparent: true,

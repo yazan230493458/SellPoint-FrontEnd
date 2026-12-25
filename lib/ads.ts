@@ -18,6 +18,7 @@ export type ApiAd = {
  mainImageIndex: number;
  preferredContactMethod: string;
  views?: number;
+ isActive?: boolean;
  featuredActive?: boolean;
  isFeatured?: boolean;
  likes?: number;
@@ -30,6 +31,7 @@ export type ApiAd = {
 export const toAdSteps = (ad: ApiAd): Steps => ({
  id: ad.id,
  username: ad.username,
+ isActive: ad.isActive !== false,
  step1: {
  adName: ad.adName,
  mobileNumber: ad.mobileNumber ?? "",

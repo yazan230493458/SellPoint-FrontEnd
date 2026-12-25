@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, PackageSearch, Search, ShoppingCart, Store } from "lucide-react";
 import { apiRequest, assetUrl, ApiError } from "@/lib/api";
 import type { ApiStore } from "@/lib/stores";
-import { isSafeImageSrc } from "@/lib/safe-href";
+import { cssUrl, isSafeImageSrc } from "@/lib/safe-href";
 import { formatMoney } from "@/lib/format-price";
 import { features } from "@/app/[locale]/features";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -228,9 +228,14 @@ export default function StoreProductSearchPage() {
  const key = String(product.id);
  if (!storeCartKey || addingIds.current.has(key)) return;
 
+ if (!store?.ordersEnabled) {
+ showAlert(t("addToCart"), t("ordersRequireBusiness"));
+ return;
+ }
+
  if (
  product.isActive === false ||
- (typeof product.quantity === "number" && product.quantity <= 0)
+ (store.inventoryEnabled && typeof product.quantity === "number" && product.quantity <= 0)
  ) {
  showAlert(t("addToCart"), t("addToCartUnavailable"));
  return;
@@ -250,7 +255,7 @@ export default function StoreProductSearchPage() {
  title: product.title,
  price: product.price,
  image: productImage(product),
- quantity: product.quantity,
+ ...(store.inventoryEnabled ? { quantity: product.quantity } : {}),
  });
 
  if (!added) {
@@ -274,6 +279,11 @@ export default function StoreProductSearchPage() {
  return;
  }
  if (!storeId || cartItems.length === 0) {
+ setIsCartOpen(false);
+ return;
+ }
+ if (!store?.ordersEnabled) {
+ showAlert(tEditor("checkoutTitle"), t("ordersRequireBusiness"));
  setIsCartOpen(false);
  return;
  }
@@ -412,6 +422,9 @@ export default function StoreProductSearchPage() {
  {t("searchResultsCount", { count: visibleProducts.length })}
  </p>
  ) : null}
+ {!loading && !storeMissing && !error && store && !store.ordersEnabled ? (
+ <p className="text-sm leading-6 text-subtle dark:text-muted-ink">{t("ordersRequireBusiness")}</p>
+ ) : null}
  </div>
 
  {loading ? (
@@ -463,7 +476,7 @@ export default function StoreProductSearchPage() {
  {visibleProducts.map((product) => {
  const unavailable =
  product.isActive === false ||
- (typeof product.quantity === "number" && product.quantity <= 0);
+ Boolean(store?.inventoryEnabled && typeof product.quantity === "number" && product.quantity <= 0);
  const busy = addingId === String(product.id);
 
  return (
@@ -472,6 +485,14 @@ export default function StoreProductSearchPage() {
  className="flex h-full flex-col border border-line bg-surface p-5 shadow-lg dark:border-line dark:bg-canvas"
  >
  <div className="relative mb-4 aspect-[4/3] overflow-hidden bg-surface">
+ {productImage(product).startsWith("data:image/") ? (
+ <div
+ role="img"
+ aria-label={product.title}
+ className="absolute inset-0 h-full w-full bg-cover bg-center"
+ style={{ backgroundImage: cssUrl(productImage(product)) }}
+ />
+ ) : (
  <Image
  src={productImage(product)}
  alt={product.title}
@@ -479,6 +500,7 @@ export default function StoreProductSearchPage() {
  unoptimized
  className="object-cover"
  />
+ )}
  </div>
  <h2 className="truncate text-lg font-bold" title={product.title}>
  {product.title}
@@ -496,7 +518,7 @@ export default function StoreProductSearchPage() {
  {typeof product.views === "number" ? (
  <span>{t("productViews", { count: product.views })}</span>
  ) : null}
- {typeof product.quantity === "number" ? (
+ {store?.inventoryEnabled && typeof product.quantity === "number" ? (
  <span>
  {product.quantity > 0
  ? t("inStock", { count: product.quantity })
@@ -507,12 +529,12 @@ export default function StoreProductSearchPage() {
  </div>
  <Button
  type="button"
- disabled={unavailable || busy}
+ disabled={unavailable || busy || !store?.ordersEnabled}
  onClick={() => handleAddToCart(product)}
  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 bg-surface px-5 py-2.5 text-sm font-semibold text-ink shadow-lg shadow-black/5 transition-colors duration-200 ease-in-out hover:bg-raised disabled:cursor-not-allowed disabled:opacity-60 dark:bg-surface dark:text-ink dark:shadow-black/10 dark:hover:bg-raised"
  >
  <ShoppingCart className="h-4 w-4" />
- <span>{busy ? t("addingToCart") : unavailable ? t("outOfStock") : t("addToCart")}</span>
+ <span>{busy ? t("addingToCart") : unavailable ? t("outOfStock") : !store?.ordersEnabled ? t("ordersUnavailable") : t("addToCart")}</span>
  </Button>
  </article>
  );

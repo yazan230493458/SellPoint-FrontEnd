@@ -82,6 +82,7 @@ export interface StoreFormData {
 
 export interface ActiveStore extends StoreFormData {
  id: number;
+ isActive?: boolean;
  sections: StoreSection[];
 }
 

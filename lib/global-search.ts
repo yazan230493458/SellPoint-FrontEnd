@@ -1,16 +1,19 @@
 import { apiRequest } from "@/lib/api";
 import type { ApiAd } from "@/lib/ads";
 import type { MarketplaceRequest } from "@/lib/requests";
+import type { FreelanceProjectCard, FreelanceServiceCard } from "@/lib/freelance";
 import type { ApiSearchStore } from "@/lib/stores";
 import { categoryOptions } from "@/data/CategoriesData";
 
-export type SearchContentType = "all" | "ads" | "stores" | "requests";
+export type SearchContentType = "all" | "ads" | "stores" | "requests" | "services" | "projects";
 export type SearchSortValue = "newest" | "price_asc" | "price_desc" | "views";
 
 export type GlobalSearchItem =
  | { kind: "ad"; ad: ApiAd }
  | { kind: "store"; store: ApiSearchStore }
- | { kind: "request"; request: MarketplaceRequest };
+ | { kind: "request"; request: MarketplaceRequest }
+ | { kind: "service"; service: FreelanceServiceCard }
+ | { kind: "project"; project: FreelanceProjectCard };
 
 export type GlobalSearchQuery = {
  q: string;
@@ -62,18 +65,27 @@ const requestPrice = (request: MarketplaceRequest, sort: SearchSortValue) => {
 const itemDate = (item: GlobalSearchItem) => {
  if (item.kind === "ad") return createdAt(item.ad.createdAt);
  if (item.kind === "store") return createdAt(item.store.createdAt);
+ if (item.kind === "service") return createdAt(item.service.createdAt);
+ if (item.kind === "project") return createdAt(item.project.createdAt);
  return createdAt(item.request.createdAt);
 };
 
 const itemViews = (item: GlobalSearchItem) => {
  if (item.kind === "ad") return item.ad.views ?? 0;
  if (item.kind === "request") return item.request.views;
+ if (item.kind === "service") return item.service.views ?? 0;
+ if (item.kind === "project") return item.project.views ?? 0;
  return 0;
 };
 
 const itemPrice = (item: GlobalSearchItem, sort: SearchSortValue) => {
  if (item.kind === "ad") return adPrice(item.ad);
  if (item.kind === "request") return requestPrice(item.request, sort);
+ if (item.kind === "service") return Number(item.service.price) || 0;
+ if (item.kind === "project") {
+ const value = Number(sort === "price_desc" ? item.project.budgetMax : item.project.budgetMin);
+ return Number.isFinite(value) ? value : 0;
+ }
  return 0;
 };
 
@@ -154,6 +166,39 @@ const loadMatchingRequests = async (query: GlobalSearchQuery) => {
  : requests;
 };
 
+const loadServicePage = async (query: GlobalSearchQuery, page: number, limit: number) => {
+ const params = new URLSearchParams();
+ if (query.q) params.set("q", query.q.slice(0, 120));
+ if (query.minPrice) params.set("minPrice", query.minPrice);
+ if (query.maxPrice) params.set("maxPrice", query.maxPrice);
+ params.set("sort", query.sort === "price_asc" || query.sort === "price_desc" ? query.sort : "newest");
+ params.set("page", String(page));
+ params.set("limit", String(Math.min(limit, 24)));
+ const result = await apiRequest<{ services: FreelanceServiceCard[]; total: number; totalPages: number }>(
+ `/api/freelance/services?${params.toString()}`,
+ { auth: false },
+ );
+ return { items: result.services, total: result.total, totalPages: result.totalPages || 1 };
+};
+
+const loadProjectPage = async (query: GlobalSearchQuery, page: number, limit: number) => {
+ const params = new URLSearchParams();
+ if (query.q) params.set("q", query.q.slice(0, 120));
+ if (query.minPrice) params.set("minBudget", query.minPrice);
+ if (query.maxPrice) params.set("maxBudget", query.maxPrice);
+ params.set(
+ "sort",
+ query.sort === "price_asc" ? "budget_asc" : query.sort === "price_desc" ? "budget_desc" : "newest",
+ );
+ params.set("page", String(page));
+ params.set("limit", String(Math.min(limit, 24)));
+ const result = await apiRequest<{ projects: FreelanceProjectCard[]; total: number; totalPages: number }>(
+ `/api/freelance/projects?${params.toString()}`,
+ { auth: false },
+ );
+ return { items: result.projects, total: result.total, totalPages: result.totalPages || 1 };
+};
+
 const priceFilterActive = (query: GlobalSearchQuery) => Boolean(query.minPrice || query.maxPrice);
 
 const withoutPricelessStores = (items: GlobalSearchItem[], query: GlobalSearchQuery) =>
@@ -163,12 +208,13 @@ const mergeAll = (
  catalog: GlobalSearchItem[],
  requests: MarketplaceRequest[],
  sort: SearchSortValue,
+ freelance: GlobalSearchItem[] = [],
 ) => {
  const requestItems: GlobalSearchItem[] = requests.map((request) => ({
  kind: "request",
  request,
  }));
- const combined = [...catalog, ...requestItems];
+ const combined = [...catalog, ...requestItems, ...freelance];
  combined.sort((left, right) => {
  if (sort === "price_asc" || sort === "price_desc") {
  if (left.kind === "store" && right.kind !== "store") return 1;
@@ -189,6 +235,24 @@ const mergeAll = (
 export const loadGlobalSearch = async (
  query: GlobalSearchQuery,
 ): Promise<{ results: GlobalSearchItem[]; total: number; totalPages: number }> => {
+ if (query.type === "services") {
+ const page = await loadServicePage(query, query.page, query.limit);
+ return {
+ results: page.items.map((service) => ({ kind: "service" as const, service })),
+ total: page.total,
+ totalPages: Math.max(1, page.totalPages),
+ };
+ }
+
+ if (query.type === "projects") {
+ const page = await loadProjectPage(query, query.page, query.limit);
+ return {
+ results: page.items.map((project) => ({ kind: "project" as const, project })),
+ total: page.total,
+ totalPages: Math.max(1, page.totalPages),
+ };
+ }
+
  if (query.type === "requests") {
  const groupItems = query.category ? categoryGroupItems(query.category) : null;
  if (groupItems) {
@@ -243,7 +307,16 @@ export const loadGlobalSearch = async (
  );
 
  const requests = await loadMatchingRequests(query);
- if (requests.length === 0) {
+ const freelance = query.category
+ ? []
+ : await Promise.all([
+ loadServicePage(query, 1, 24),
+ loadProjectPage(query, 1, 24),
+ ]).then(([services, projects]) => [
+ ...services.items.map((service) => ({ kind: "service" as const, service })),
+ ...projects.items.map((project) => ({ kind: "project" as const, project })),
+ ]);
+ if (requests.length === 0 && freelance.length === 0) {
  const start = (query.page - 1) * query.limit;
  return {
  results: catalog.slice(start, start + query.limit),
@@ -252,7 +325,7 @@ export const loadGlobalSearch = async (
  };
  }
 
- const merged = mergeAll(catalog, requests, query.sort);
+ const merged = mergeAll(catalog, requests, query.sort, freelance);
  const start = (query.page - 1) * query.limit;
  return {
  results: merged.slice(start, start + query.limit),
@@ -262,6 +335,8 @@ export const loadGlobalSearch = async (
 };
 
 export const parseSearchType = (value: string | null): SearchContentType => {
- if (value === "ads" || value === "stores" || value === "requests") return value;
+ if (value === "ads" || value === "stores" || value === "requests" || value === "services" || value === "projects") {
+ return value;
+ }
  return "all";
 };

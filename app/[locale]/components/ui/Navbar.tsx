@@ -15,14 +15,10 @@ import { useSearchParams } from "next/navigation";
 import {
   CirclePlus,
   ChevronDown,
-  List,
   LogOut,
   Bell,
   UserRound,
-  Settings,
   Gem,
-  MessagesCircle,
-  LayoutGrid,
   Users,
   MessageSquare,
   Calendar,
@@ -32,10 +28,14 @@ import {
   ShoppingBag,
   Store,
   ClipboardList,
+  Briefcase,
+  FolderKanban,
   MoreHorizontal,
 } from "lucide-react";
 import BaseLink from "@/app/[locale]/components/ui/BaseLink";
 import AccountSwitcher from "@/app/[locale]/components/ui/AccountSwitcher";
+import AccountMenuGroups from "@/app/[locale]/components/ui/AccountMenuGroups";
+import { buildAccountMenu } from "@/lib/account-menu";
 import CategoriesMenu from "@/app/[locale]/components/ui/CategoriesMenu";
 import { cssUrl, isSafeImageSrc } from "@/lib/safe-href";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -98,32 +98,27 @@ export const actionButtons = [
  { href: "/requests/create", titleKey: "createRequest" },
 ];
 
-export const getProfileMenuItems = (username: string, role?: string | null) => [
-  { href: `/profile/${username}`, icon: UserRound, titleKey: "profile" },
-  { href: "/my-stores", icon: List, titleKey: "myStores" },
-  { href: "/my-ads", icon: List, titleKey: "myAds" },
- { href: "/my-requests", icon: List, titleKey: "myRequests" },
- { href: "/my-request-offers", icon: List, titleKey: "myRequestOffers" },
-  {
-    href: username
+export const getAccountMenu = (username: string, role?: string | null) => {
+  const menu = buildAccountMenu({
+    profileHref: username ? `/profile/${username}` : "/settings/account",
+    chatHref: username
       ? `/my-chat/${encodeURIComponent(username)}`
       : "/settings/account",
-    icon: MessagesCircle,
-    titleKey: "myChat",
-  },
-  {
-    href: username
+    notificationsHref: username
       ? `/my-notifications/${encodeURIComponent(username)}`
       : "/settings/account",
-    icon: Bell,
-    titleKey: "myNotifications",
-  },
-  ...(role === "ADMIN" || role === "OWNER"
-    ? [{ href: "/dashboard", icon: LayoutGrid, titleKey: "Dashboard" }]
-    : []),
-  { href: "/settings", icon: Settings, titleKey: "settings" },
-  { href: "/plans", icon: Gem, titleKey: "premium" },
-];
+    storesEnabled: features.stores,
+    role,
+  });
+
+  return {
+    groups: menu.groups,
+    trailing: [
+      ...menu.trailing,
+      { href: "/plans", icon: Gem, titleKey: "premium" },
+    ],
+  };
+};
 
 const navLinkClass = (active: boolean) =>
   cn(
@@ -494,7 +489,7 @@ const Navbar = () => {
     ) : null;
 
   const role = useUserStore((state) => state.user?.role);
-  const profileMenuItems = getProfileMenuItems(username, role);
+  const accountMenu = getAccountMenu(username, role);
   const notificationsHref =
     showAccount && username
       ? `/my-notifications/${encodeURIComponent(username)}`
@@ -506,7 +501,8 @@ const Navbar = () => {
     pathname.startsWith("/search/store") ||
     (pathname === "/search" && searchType === "stores");
   const requestsActive = pathname.startsWith("/requests");
-  const marketplaceActive = classifiedAdsActive || storesActive || requestsActive;
+  const freelanceActive = pathname.startsWith("/freelance");
+  const marketplaceActive = classifiedAdsActive || storesActive || requestsActive || freelanceActive;
   const marketplaceLinks = [
     {
       href: "/search?type=ads",
@@ -525,6 +521,18 @@ const Navbar = () => {
       label: t("browseRequests"),
       active: requestsActive,
       icon: ClipboardList,
+    },
+    {
+      href: "/freelance/services",
+      label: t("freelanceServices"),
+      active: pathname.startsWith("/freelance/services"),
+      icon: Briefcase,
+    },
+    {
+      href: "/freelance/projects",
+      label: t("freelanceProjects"),
+      active: pathname.startsWith("/freelance/projects"),
+      icon: FolderKanban,
     },
   ];
   return (
@@ -807,38 +815,14 @@ const Navbar = () => {
                 </div>
               </div>
               <AccountSwitcher onCloseParent={() => setIsOpenProfile(false)} />
-              {profileMenuItems.map((item) => {
-                if (item.href === "/my-stores" && !features.stores) {
-                  return null;
-                }
-
-                const Icon = item.icon;
-                const premium = item.titleKey === "premium";
-                return (
-                  <BaseLink
-                    key={item.titleKey}
-                    href={item.href}
-                    className={cn(
-                      "flex h-11 w-full items-center justify-start gap-2.5 px-3 text-sm",
-                      premium
-                        ? "border border-violet-400/30 bg-violet-600/20 text-accent-fg hover:bg-violet-600/30"
-                        : "text-ink hover:bg-raised/80 dark:text-ink dark:hover:bg-raised/70",
-                    )}
-                    onClick={() => setIsOpenProfile(false)}
-                  >
-                    <Icon
-                      className={cn(
-                        "size-4 shrink-0",
-                        premium
-                          ? "text-accent-fg"
-                          : "text-subtle dark:text-muted-ink",
-                      )}
-                      aria-hidden
-                    />
-                    <span>{t(item.titleKey)}</span>
-                  </BaseLink>
-                );
-              })}
+              <div className="max-h-[min(28rem,70vh)] overflow-y-auto pe-0.5">
+                <AccountMenuGroups
+                  groups={accountMenu.groups}
+                  trailing={accountMenu.trailing}
+                  label={(key) => t(key)}
+                  onNavigate={() => setIsOpenProfile(false)}
+                />
+              </div>
               <hr className="my-1 border-line-accent" />
               <BaseButton
                 type="button"

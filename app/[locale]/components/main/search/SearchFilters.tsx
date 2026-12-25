@@ -70,14 +70,16 @@ const SearchFilterFields = ({
  { value: "ads", label: t("classifiedAds") },
  { value: "stores", label: t("stores") },
  { value: "requests", label: t("requestsOnly") },
+ { value: "services", label: t("servicesOnly") },
+ { value: "projects", label: t("projectsOnly") },
  ];
  const sortChoices = [
  { value: "newest" as const, label: t("newest") },
  ...(values.type === "stores"
  ? []
  : [
- { value: "price_asc" as const, label: values.type === "requests" ? t("budgetLow") : t("priceLow") },
- { value: "price_desc" as const, label: values.type === "requests" ? t("budgetHigh") : t("priceHigh") },
+ { value: "price_asc" as const, label: values.type === "requests" || values.type === "projects" ? t("budgetLow") : t("priceLow") },
+ { value: "price_desc" as const, label: values.type === "requests" || values.type === "projects" ? t("budgetHigh") : t("priceHigh") },
  { value: "views" as const, label: t("mostViewed") },
  ]),
  ];
@@ -118,6 +120,7 @@ const SearchFilterFields = ({
  </div>
  </div>
 
+ {values.type !== "services" && values.type !== "projects" ? (
  <div className="flex flex-col gap-2">
  <label htmlFor={`${idPrefix}-category`} className="text-sm font-semibold">
  {t("category")}
@@ -131,7 +134,9 @@ const SearchFilterFields = ({
  className="h-12 w-full border border-line-accent bg-canvas px-3"
  />
  </div>
+ ) : null}
 
+ {values.type !== "services" && values.type !== "projects" ? (
  <div className="flex flex-col gap-2">
  <label htmlFor={`${idPrefix}-country`} className="text-sm font-semibold">
  {t("location")}
@@ -154,12 +159,13 @@ const SearchFilterFields = ({
  className="h-12 w-full border border-line-accent bg-canvas px-3"
  />
  </div>
+ ) : null}
 
  {showPrice ? (
  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
  <GreatInput
  id={`${idPrefix}-min-price`}
- label={values.type === "requests" ? t("minBudget") : t("minPrice")}
+ label={values.type === "requests" || values.type === "projects" ? t("minBudget") : t("minPrice")}
  value={formatPriceInput(values.minPrice)}
  inputMode="decimal"
  leftIcon={null}
@@ -168,7 +174,7 @@ const SearchFilterFields = ({
  />
  <GreatInput
  id={`${idPrefix}-max-price`}
- label={values.type === "requests" ? t("maxBudget") : t("maxPrice")}
+ label={values.type === "requests" || values.type === "projects" ? t("maxBudget") : t("maxPrice")}
  value={formatPriceInput(values.maxPrice)}
  inputMode="decimal"
  leftIcon={null}
@@ -226,6 +232,10 @@ const SearchFilters = ({
  ? t("classifiedAds")
  : values.type === "stores"
  ? t("stores")
+ : values.type === "services"
+ ? t("servicesOnly")
+ : values.type === "projects"
+ ? t("projectsOnly")
  : t("requestsOnly"),
  }),
  clear: { type: "all" as const },

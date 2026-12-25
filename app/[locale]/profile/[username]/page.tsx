@@ -17,6 +17,7 @@ import {
  Tag,
  UserRound,
  Flag,
+ Briefcase,
 } from "lucide-react";
 import Header from "../../components/main/Header";
 import BaseLink from "../../components/ui/BaseLink";
@@ -29,7 +30,7 @@ import { apiRequest, assetUrl } from "@/lib/api";
 import type { ApiAd } from "@/lib/ads";
 import { cssUrl, isSafeImageSrc } from "@/lib/safe-href";
 import { features } from "@/app/[locale]/features";
-import { formatPrice } from "@/lib/format-price";
+import { formatMoney, formatPrice } from "@/lib/format-price";
 import ReportDialog from "../../components/ui/ReportDialog";
 
 const meaningful = (value?: string | null) => {
@@ -125,14 +126,17 @@ const ProfilePage = () => {
  const premium = useUserStore((state) => state.premium);
  const [planBadge, setPlanBadge] = useState<"premium" | "business" | null>(null);
  const stores = useStoreStore((state) => state.stores);
- const [ads, setAds] = useState<ApiAd[]>([]);
- const [adsStatus, setAdsStatus] = useState<"loading" | "ready" | "error">("loading");
  const [adsAttempt, setAdsAttempt] = useState(0);
+ const [adsLoad, setAdsLoad] = useState<{ key: number; status: "ready" | "error"; ads: ApiAd[] } | null>(null);
  const params = useParams<{ username: string }>();
  const routeName = decodeURIComponent(String(params.username ?? ""));
- const [publicProfile, setPublicProfile] = useState<{ id: number; username: string; firstName: string; lastName: string; bio: string; avatarUrl: string | null; city: string | null; badge?: "premium" | "business" | null } | null>(null);
- const [publicStatus, setPublicStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+ const [publicLoad, setPublicLoad] = useState<{
+ key: string;
+ status: "ready" | "error";
+ user: { id: number; username: string; firstName: string; lastName: string; bio: string; avatarUrl: string | null; city: string | null; badge?: "premium" | "business" | null } | null;
+ } | null>(null);
  const [reporting, setReporting] = useState(false);
+ const [freelanceResult, setFreelanceResult] = useState<{ key: string; services: Array<{ id: number; title: string; price: string }> } | null>(null);
 
  const account = user?.settings.account;
  const username = meaningful(account?.username);
@@ -148,17 +152,14 @@ const ProfilePage = () => {
  useEffect(() => {
  if (!sessionReady || !isAuthenticated) return;
  let cancelled = false;
- setAdsStatus("loading");
  void apiRequest<{ ads: ApiAd[] }>("/api/get-ads")
  .then((result) => {
  if (cancelled) return;
- setAds(Array.isArray(result.ads) ? result.ads : []);
- setAdsStatus("ready");
+ setAdsLoad({ key: adsAttempt, status: "ready", ads: Array.isArray(result.ads) ? result.ads : [] });
  })
  .catch(() => {
  if (cancelled) return;
- setAds([]);
- setAdsStatus("error");
+ setAdsLoad({ key: adsAttempt, status: "error", ads: [] });
  });
  return () => {
  cancelled = true;
@@ -168,23 +169,43 @@ const ProfilePage = () => {
  useEffect(() => {
  if (!sessionReady || !isAuthenticated || viewingSelf || !routeName) return;
  let cancelled = false;
- setPublicStatus("loading");
  void apiRequest<{ user: { id: number; username: string; firstName: string; lastName: string; bio: string; avatarUrl: string | null; city: string | null; badge?: "premium" | "business" | null } }>(`/api/users/${encodeURIComponent(routeName)}`)
  .then((result) => {
  if (cancelled) return;
- setPublicProfile(result.user);
+ setPublicLoad({ key: routeName, status: "ready", user: result.user });
  setPlanBadge(result.user.badge ?? null);
- setPublicStatus("ready");
  })
  .catch(() => {
  if (cancelled) return;
- setPublicProfile(null);
- setPublicStatus("error");
+ setPublicLoad({ key: routeName, status: "error", user: null });
  });
  return () => {
  cancelled = true;
  };
  }, [sessionReady, isAuthenticated, viewingSelf, routeName]);
+
+ useEffect(() => {
+ const profileName = viewingSelf ? username : routeName;
+ if (!sessionReady || !isAuthenticated || !profileName) return;
+ let cancelled = false;
+ void apiRequest<{ profile: { services: Array<{ id: number; title: string; price: string }> } }>(
+ `/api/freelance/profiles/${encodeURIComponent(profileName)}`,
+ )
+ .then((result) => {
+ if (cancelled) return;
+ setFreelanceResult({
+ key: profileName,
+ services: Array.isArray(result.profile.services) ? result.profile.services : [],
+ });
+ })
+ .catch(() => {
+ if (cancelled) return;
+ setFreelanceResult({ key: profileName, services: [] });
+ });
+ return () => {
+ cancelled = true;
+ };
+ }, [sessionReady, isAuthenticated, viewingSelf, username, routeName]);
 
  const displayName = [meaningful(account?.firstName), meaningful(account?.lastName)]
  .filter(Boolean)
@@ -207,6 +228,10 @@ const ProfilePage = () => {
  }, [stores, username]);
  const storesInvalid = hydrated && stores != null && !Array.isArray(stores);
 
+ const ads = adsLoad?.key === adsAttempt ? adsLoad.ads : [];
+ const adsStatus = adsLoad?.key === adsAttempt ? adsLoad.status : "loading";
+ const publicProfile = publicLoad?.key === routeName ? publicLoad.user : null;
+ const publicStatus = viewingSelf ? "idle" : publicLoad?.key === routeName ? publicLoad.status : "loading";
  const ready = sessionReady && hydrated;
 
  return (
@@ -509,7 +534,7 @@ const ProfilePage = () => {
  return (
  <BaseLink
  key={store.id}
- href={`/search/store/${encodeURIComponent(String(store.username || store.id))}`}
+ href={`/search/store/${encodeURIComponent(String(store.id))}`}
  className="group flex flex-col border border-line bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-line-accent hover:shadow-lg motion-reduce:transform-none dark:border-line dark:bg-surface dark:hover:border-line"
  >
  <div className="relative mb-4 aspect-video overflow-hidden bg-surface">
@@ -545,6 +570,38 @@ const ProfilePage = () => {
  ) : null}
  </>
  )}
+
+ {ready && isAuthenticated && freelanceResult?.key === (viewingSelf ? username : routeName) && freelanceResult.services.length > 0 ? (
+ <section className="space-y-4">
+ <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-line">
+ <div className="space-y-1 text-start">
+ <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+ <Briefcase className="size-5" />
+ {t("freelanceServicesTitle")}
+ </h2>
+ <p className="text-sm leading-7 text-subtle dark:text-muted-ink">{t("freelanceServicesSubtitle")}</p>
+ </div>
+ <BaseLink
+ href={`/freelance/freelancers/${encodeURIComponent(viewingSelf ? username : routeName)}`}
+ className="text-sm font-medium text-ink-secondary underline-offset-4 hover:underline dark:text-ink-secondary"
+ >
+ {t("viewFreelanceProfile")}
+ </BaseLink>
+ </div>
+ <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+ {freelanceResult.services.map((service) => (
+ <BaseLink
+ key={service.id}
+ href={`/freelance/services/${service.id}`}
+ className="flex flex-col border border-line bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-line-accent hover:shadow-lg motion-reduce:transform-none dark:border-line dark:bg-surface"
+ >
+ <h3 className="truncate text-lg font-bold">{service.title}</h3>
+ <p className="mt-3 text-lg font-bold tabular-nums">{formatMoney(service.price)}</p>
+ </BaseLink>
+ ))}
+ </div>
+ </section>
+ ) : null}
  </div>
  </main>
  </>

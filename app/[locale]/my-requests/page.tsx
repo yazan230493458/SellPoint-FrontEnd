@@ -35,14 +35,14 @@ const MyRequestsPage = () => {
  .finally(() => setLoading(false));
  }, [pending, isAuthenticated, router, t]);
 
- const closeRequest = async (id: number) => {
+ const closeRequest = async (id: number, status: "CLOSED" | "CANCELLED") => {
  try {
- await apiRequest(`/api/requests/${id}/close`, { method: "PATCH", body: { status: "CLOSED" } });
+ await apiRequest(`/api/requests/${id}/close`, { method: "PATCH", body: { status } });
  const result = await apiRequest<{ requests: MarketplaceRequest[] }>("/api/requests/mine");
  setRequests(result.requests);
  setError("");
  } catch {
- setError(t("loadFailed"));
+ setError(t("actionFailed"));
  }
  };
 
@@ -114,9 +114,16 @@ const MyRequestsPage = () => {
  <BaseButton
  type="button"
  className="border border-line px-3 py-2 text-xs font-semibold"
- onClick={() => void closeRequest(request.id)}
+ onClick={() => void closeRequest(request.id, "CLOSED")}
  >
  {t("close")}
+ </BaseButton>
+ <BaseButton
+ type="button"
+ className="border border-line px-3 py-2 text-xs font-semibold"
+ onClick={() => void closeRequest(request.id, "CANCELLED")}
+ >
+ {t("cancel")}
  </BaseButton>
  </>
  ) : null}
